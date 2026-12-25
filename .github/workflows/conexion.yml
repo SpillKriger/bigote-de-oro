@@ -1,0 +1,10 @@
+name: Probar conexión de las salas
+on: [push, workflow_dispatch]
+permissions: { contents: read }
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i --no-save --prefix /tmp/p mqtt@5.18.1 && NODE_PATH=/tmp/p/node_modules node .github/conexion.cjs
