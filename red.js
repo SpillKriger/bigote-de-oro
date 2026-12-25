@@ -20,8 +20,10 @@ async function abre(sala,yo,rol,alEstado){
  const llega=async b=>{let m;try{m=JSON.parse(rx.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},llave,b.slice(12))))}catch{return}
   if(m.de==yo||vistos.has(m.i))return;vistos.add(m.i);if(vistos.size>4000)vistos.clear();if(m.rol=='tele'){tTele=Date.now();quienes({peers:[{presence:{rol:'tele'}}]})}
   if(m.t=='d'){if(m.id=='meta')lista=true;if(mete(m.id,m.d))cuenta()}
-  else if(m.t=='todo'){tTodo=Date.now();let n=0;for(const[id,d]of(m.l||[]).slice(0,300))n+=mete(id,d);if(!lista){lista=true;n=1}if(n)cuenta()}
-  else if(m.t=='hola'){if(!pend)pend=setTimeout(()=>{if(rol=='tele'||Date.now()-tTodo>700)todo();pend=0},rol=='tele'?60:500+Math.random()*900)}
+  else if(m.t=='todo'){tTodo=Date.now();let n=0;for(const[id,d]of(m.l||[]).slice(0,300))n+=mete(id,d);if(!lista){lista=true;n=1}if(n)cuenta();
+   /* si yo tengo algo más nuevo que quien habló, lo comparto */
+   const suyo=new Map(m.l||[]);if(!pend&&[...docs].some(([id,d])=>{const x=suyo.get(id);return !x||x.run<d.run||x.run==d.run&&x.rev<d.rev}))pend=setTimeout(todo,150+Math.random()*700)}
+  else if(m.t=='hola'){if(!pend)pend=setTimeout(()=>{if(rol=='tele'||Date.now()-tTodo>700)todo();else pend=0},rol=='tele'?60:500+Math.random()*900)}
   else if(m.t=='nota')oye.nota.forEach(f=>f({i:+m.n}))};
  const saluda=()=>{manda({t:'hola'});todo()};
  for(const u of SERVIDORES){let k;try{k=mqtt.connect(u,{clientId:'bigote_'+Math.random().toString(36).slice(2,12),clean:true,reconnectPeriod:3000,connectTimeout:9000,keepalive:25,queueQoSZero:false})}catch{continue}cl.push(k);
