@@ -2,7 +2,7 @@
    Los aparatos se hablan por servidores públicos de mensajes (MQTT). Nada se queda guardado ahí:
    cada aparato tiene su copia y se la pasa a quien llega. Los mensajes van cifrados con el código de la sala. */
 const RED=(()=>{
-const SERVIDORES=window.SERVIDORES||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const SERVIDORES=window.SERVIDORES||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 const LETRAS='ABCDEFGHJKLMNPRSTUVWXYZ',nuevo=()=>[...crypto.getRandomValues(new Uint32Array(6))].map(n=>LETRAS[n%LETRAS.length]).join('');
 const limpia=c=>String(c||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,6),vale=c=>/^[A-HJ-NPR-Z]{6}$/.test(c);
 const tx=new TextEncoder,rx=new TextDecoder;
