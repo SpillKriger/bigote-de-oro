@@ -51,3 +51,5 @@ input{font:800 1.3rem var(--f);width:100%;padding:.7rem .9rem;border:.16rem soli
 .tv .fo{font-size:1.25em}.tv .fo b{font-size:1.3em}.tv .fo span,.tv .silla small{font-size:.9em}.tv .ops u{width:1.7em;height:1.7em}
 .tv .mesa{grid-template-columns:repeat(4,1fr)}.tv .mesa.pocas{grid-template-columns:repeat(auto-fit,minmax(15em,1fr))}.tv .silla{font-size:1em;padding:.6em;gap:.25em}.tv .carta{width:2.4em;padding:.05em}.tv .carta b{font-size:1.35em}.tv .bote b{font-size:1.9em}.tv .fo{font-size:1em;white-space:nowrap}.tv .fo b{font-size:1.2em}.tv .silla:has(.fo) .ops{display:none!important}.tv .mas{position:absolute;right:.4em;bottom:.3em;background:var(--n);color:var(--ama);padding:.15em .3em;border-radius:.2em;font-size:1.25em}
 .tv .mas{bottom:auto;top:2.1em}
+.salir{background:#fff;color:var(--n);min-height:2.75rem;padding:.4rem .8rem;font-size:1rem;flex:none}
+@media(max-width:24rem){.marco header h1{font-size:1.05rem}}

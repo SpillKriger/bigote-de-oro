@@ -150,11 +150,15 @@ function mesa() {
 }
 function marco({ titulo, guia, cuerpo, pie }, cl, tv) {
   const perdido = casa ? !casa.solo && !conecta : visto && Date.now() - visto > 16000;
-  return `<section class="marco ${cl} ${tv ? 'tv' : ''}"><header><button class="menu" data-a='{"l":"capa","v":"menu"}' aria-label="Menú"><i>${ARTE.casco}</i></button><h1>${titulo}</h1>${fin ? '<b id="seg"></b>' : ''}</header>${fin ? '<div id="reloj"><i></i></div>' : ''}<p class="guia" aria-live="polite">${guia}</p>${perdido ? `<p class="error">${casa ? 'Sin conexión a internet. En cuanto vuelva, la sala sigue.' : 'No responde la pantalla que abrió la sala. Que la dejen encendida y a la vista.'}</p>` : ''}<div id="cuerpo">${cuerpo}</div>${pie ? `<footer>${pie}</footer>` : ''}</section>`;
+  return `<section class="marco ${cl} ${tv ? 'tv' : ''}"><header><button class="menu" data-a='{"l":"capa","v":"menu"}' aria-label="Menú"><i>${ARTE.casco}</i></button><h1>${titulo}</h1>${fin ? '<b id="seg"></b>' : ''}${bt('Salir', { l: 'capa', v: 'salir' }, 'salir')}</header>${fin ? '<div id="reloj"><i></i></div>' : ''}<p class="guia" aria-live="polite">${guia}</p>${perdido ? `<p class="error">${casa ? 'Sin conexión a internet. En cuanto vuelva, la sala sigue.' : 'No responde la pantalla que abrió la sala. Que la dejen encendida y a la vista.'}</p>` : ''}<div id="cuerpo">${cuerpo}</div>${pie ? `<footer>${pie}</footer>` : ''}</section>`;
 }
 const CAPA = {
+  salir() {
+    const s = V0?.sala, juega = V0?.fase, solo = s?.solo;
+    return `<h2>¿Qué quieres hacer?</h2>${juega && s.manda ? `${bt('Dejar esta partida y elegir otro juego', { j: 'termina' }, 'grande')}${solo ? '' : nota('La partida se termina para todos, pero siguen en la sala.')}` : ''}${bt('Ir al inicio', { l: 'sal' }, juega && s.manda ? '' : 'grande')}${casa && !solo ? nota('La sala se cierra para todos.') : !casa ? nota('Los demás siguen jugando. Puedes volver con el mismo código y nombre.') : ''}${bt(juega ? 'Seguir jugando' : 'Quedarme aquí', { l: 'capa' }, 'suave')}`;
+  },
   reglas: () => `${reglas(S.reg)}${bt('Cerrar', { l: 'capa' }, 'grande')}`,
-  menu: () => `<h2>Menú</h2>${bt('¿Cómo se juega?', { l: 'capa', v: 'reglas', r: V0?.juego || V0?.sala.elegido })}${casa ? bt(SON.mudo() ? 'Encender el sonido' : 'Apagar el sonido', { l: 'mudo' }, 'suave') : ''}${V0?.sala.manda && V0.fase ? bt('Terminar esta partida', { j: 'termina' }, 'suave') : ''}${bt(casa ? 'Cerrar la sala y salir' : 'Salir de la sala', { l: 'sal' }, 'suave')}${bt('Seguir jugando', { l: 'capa' }, 'grande')}`
+  menu: () => `<h2>Menú</h2>${bt('¿Cómo se juega?', { l: 'capa', v: 'reglas', r: V0?.juego || V0?.sala.elegido })}${casa ? bt(SON.mudo() ? 'Encender el sonido' : 'Apagar el sonido', { l: 'mudo' }, 'suave') : ''}${bt('Salir', { l: 'capa', v: 'salir' }, 'suave')}${bt('Seguir jugando', { l: 'capa' }, 'grande')}`
 };
 let dedo = false, pend = false;
 function pinta() {
