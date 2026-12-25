@@ -90,11 +90,11 @@ MOD.losa=(el,pid)=>{const ya=hecho(pid),lib=hecho('cajaluna'),G=HUESO.map(f=>[..
  const bs=[...el.querySelectorAll('[data-i]')],p=()=>bs.forEach((x,i)=>{x.className=b.v[i]==1?'on':b.v[i]==2?'pt':''});p();if(ya||!lib)return;
  el.querySelector('.nono').onclick=e=>{const i=e.target.dataset?.i;if(i==null)return;b.v[i]=(b.v[i]+1)%3;b.guarda();SON.fx('tic');p();if(G.flat().every((v,k)=>v==(b.v[k]==1?1:0)))setTimeout(()=>gana(pid),500)};el.querySelector('.borra').onclick=()=>{b.v.fill(0);b.guarda();p()}};
 
-/* collar: nueve medallas en nueve huecos */
-MOD.collar=(el,pid)=>{const ya=hecho(pid),b=borrador(pid,()=>Array(9).fill(-1));if(ya)RANURAS.forEach(([s],i)=>b.v[i]=s);let sel=-1;
+/* collar: una medalla por cuarto */
+MOD.collar=(el,pid)=>{const ya=hecho(pid),b=borrador(pid,()=>Array(RANURAS.length).fill(-1));if(b.v.length!=RANURAS.length)b.v=Array(RANURAS.length).fill(-1);if(ya)RANURAS.forEach(([s],i)=>b.v[i]=s);let sel=-1;
  const p=()=>{el.innerHTML=`${ya?'':`<p>Toca una medalla y luego el hueco donde va. Ganaste una en cada cuarto.</p><div class="medallas">${ICO.map((_,i)=>b.v.includes(i)?'':`<button data-m="${i}" class="${sel==i?'on':''}" aria-label="Medalla: ${SALAS[i].n}">${medalla(i)}</button>`).join('')}</div>`}<ol class="ranuras">${RANURAS.map(([s,t],i)=>`<li><button data-r="${i}" aria-label="Hueco ${i+1}">${b.v[i]<0?'':medalla(b.v[i],ya?MEDALLA_LETRA[b.v[i]]:'')}</button><span>${t}</span></li>`).join('')}</ol>${ya?P[pid].dentro():botonProbar(pid,'Abrochar el collar')}`;
   const pr=el.querySelector('.probar');if(pr)pr.onclick=()=>b.v.includes(-1)?avisa('Faltan medallas por poner.'):prueba(pid,RANURAS.every(([s],i)=>b.v[i]==s))};p();if(ya)return;
- el.onclick=e=>{const m=e.target.closest('[data-m]'),r=e.target.closest('[data-r]');if(m&&m!=el&&m.dataset.m.length==1){sel=sel==+m.dataset.m?-1:+m.dataset.m;SON.fx('tic');p()}else if(r){const i=+r.dataset.r;if(sel>=0){b.v[i]=sel;sel=-1;SON.fx('clic')}else if(b.v[i]>=0){sel=b.v[i];b.v[i]=-1}else return avisa('Primero toca una medalla.');b.guarda();p()}}};
+ el.onclick=e=>{const m=e.target.closest('[data-m]'),r=e.target.closest('[data-r]');if(m&&m!=el&&m.dataset.m.length<3){sel=sel==+m.dataset.m?-1:+m.dataset.m;SON.fx('tic');p()}else if(r){const i=+r.dataset.r;if(sel>=0){b.v[i]=sel;sel=-1;SON.fx('clic')}else if(b.v[i]>=0){sel=b.v[i];b.v[i]=-1}else return avisa('Primero toca una medalla.');b.guarda();p()}}};
 
 /* ---------- retos de habilidad: un lienzo de 720 x 540 ---------- */
 function lienzo(el,pid,txt,arma){if(hecho(pid)){MOD.cand(el,pid);if(!P[pid].dentro)el.innerHTML=listo('¡Reto superado!');return}if(P[pid].req?.some(r=>!hecho(r))){el.innerHTML=`<p>${P[pid].falta}</p>`;return}

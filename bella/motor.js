@@ -13,7 +13,8 @@ let sala=0,cerca=null,ventana='',luz=false,sordo=false,portada='inicio',seguro=f
 const run=()=>D.meta?.run||0,doc=id=>D[id]&&D[id].run==run()?D[id]:null;
 const hecho=pid=>!!doc('s_'+pid),fallos=pid=>doc('f_'+pid)?.n||0,npis=pid=>doc('p_'+pid)?.n||0;
 const SAL=SALAS.map((_,i)=>Object.keys(P).find(k=>P[k].s==i&&P[k].salida));
-const tope=()=>{let i=0;while(i<9&&hecho(SAL[i]))i++;return i};
+const ULT=SALAS.length-1;
+const tope=()=>{let i=0;while(i<ULT&&hecho(SAL[i]))i++;return i};
 const jugando=()=>ses&&run()&&(ses.rol=='solo'||vivo);
 const cola=new Set;let escribiendo=false;
 async function escribe(){if(!db||escribiendo)return;escribiendo=true;while(cola.size&&db){const id=[...cola][0];cola.delete(id);const d=D[id];if(!d)continue;try{await db.doc('partida/'+id).set({run:d.run,rev:d.rev,j:JSON.stringify(d)})}catch{cola.add(id);setTimeout(escribe,5000);break}}escribiendo=false}
@@ -42,7 +43,7 @@ let tPr=0;function pintaPrueba(){clearTimeout(tPr);let falta=0;document.querySel
 let nBien=0;
 function resuelto(pid,d){const p=P[pid],i=p.s;if(pid=='nubes'){cierra();setTimeout(()=>{pinta();fiesta(150);SON.fx('gana');setTimeout(()=>SON.habla('voz11'),1200);musica()},500);return}
  const k=nBien++%3;fiesta(p.salida?120:40);SON.fx(p.salida?'gana':'cofre');
- if(p.salida){cierra();ventana='';pinta();if(i<9)setTimeout(()=>{if(!hecho(SAL[i]))return;ventana='premio:'+i;pintaVentana();SON.habla('bien3')},700)}
+ if(p.salida){cierra();ventana='';pinta();if(i<ULT)setTimeout(()=>{if(!hecho(SAL[i]))return;ventana='premio:'+i;pintaVentana();SON.habla('bien3')},700)}
  else{habla(FR.bien[k%2],'salta',d.por==cid||ses?.rol=='tele'?'bien'+(k%2+1):'');pinta();if(cerca)abre(cerca,true);if(d.por!=cid)avisa(`Alguien resolvió: ${p.nom}.`)}}
 
 /* ---------- voz y avisos ---------- */
@@ -52,14 +53,14 @@ function fiesta(n){if(matchMedia('(prefers-reduced-motion:reduce)').matches)retu
 const musica=()=>SON.musica(!jugando()?'mus2':hecho('nubes')?'mus1':SALAS[sala].mus);
 
 /* ---------- cuarto ---------- */
-function entra(i,nuevo){sala=i;cerca=null;ventana='';luz=luz&&hecho('cajon');mem.set('sala',i);pinta(true);if(nuevo)habla(SALAS[i].dice,'mira','voz'+(i+1));musica();SON.precarga(['voz'+(i+2),SALAS[Math.min(9,i+1)].mus])}
+function entra(i,nuevo){sala=i;cerca=null;ventana='';luz=luz&&hecho('cajon');mem.set('sala',i);pinta(true);if(nuevo)habla(SALAS[i].dice,SALAS[i].pose||'mira',VOZ[i]);musica();SON.precarga([VOZ[i+1]||'voz11',SALAS[Math.min(ULT,i+1)].mus])}
 let pintado=-1;
 function pinta(centra){const j=jugando();document.body.className=(j?'juego':'fuera')+(ses?.rol=='tele'?' tele':'')+(luz?' luz':'');$('#portada').hidden=!!j&&!hecho('nubes');if(!j||hecho('nubes')){pintaPortada();$('#cerca').hidden=true;$('#ventana').hidden=true;return}
  if(sala>tope())sala=tope();const s=SALAS[sala],k=Object.keys(P).filter(q=>P[q].s==sala);
  $('#tope').innerHTML=`<div><h1>${sala+1}. ${s.n}</h1><p>${hecho(SAL[sala])?'¡Resuelto! Puedes seguir o volver a mirar.':s.obj}</p></div><span class="cuenta" aria-label="${k.filter(hecho).length} de ${k.length} acertijos resueltos">${k.map(q=>`<i class="${hecho(q)?'on':''}"></i>`).join('')}</span>${ses.sala?`<b class="sala t">${ses.sala}</b>`:''}<button data-a="menu" class="redondo" aria-label="Menú">☰</button>`;
- const c=$('#cuadro');if(pintado!=sala){pintado=sala;centra=true;if(sala<9)new Image().src=`img/${SALAS[sala+1].img}.webp`;c.style.backgroundImage=`url(img/${s.img}.webp)`;$('#fondo').style.backgroundImage=`url(img/${s.img}.webp)`}
+ const c=$('#cuadro');if(pintado!=sala){pintado=sala;centra=true;if(sala<ULT)new Image().src=`img/${SALAS[sala+1].img}.webp`;c.style.backgroundImage=`url(img/${s.img}.webp)`;$('#fondo').style.backgroundImage=`url(img/${s.img}.webp)`}
  $('#capa').innerHTML=s.capa();$('#uv').innerHTML=s.uv();$('#puntos').innerHTML=s.cosas.map(([id,n,[x,y,w,h]])=>`<button data-o="${id}" aria-label="${n}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"><i>${svg(50,50,huella(25,28,1.25,'#fff'))}<span>${n}</span></i></button>`).join('');
- const lin=hecho('cajon');$('#barra').innerHTML=`<button data-a="olfatea"><b>Olfatear</b></button>${lin?`<button data-a="luz" class="${luz?'on':''}"><b>Linterna</b></button>`:''}<button data-a="libreta"><b>Libreta</b></button><button data-a="cuartos"><b>Cuartos</b></button>${hecho(SAL[sala])&&sala<9?'<button data-a="sigue" class="grande"><b>Siguiente cuarto</b></button>':''}`;
+ const lin=hecho('cajon');$('#barra').innerHTML=`<button data-a="olfatea"><b>Olfatear</b></button>${lin?`<button data-a="luz" class="${luz?'on':''}"><b>Linterna</b></button>`:''}<button data-a="libreta"><b>Libreta</b></button><button data-a="cuartos"><b>Cuartos</b></button>${hecho(SAL[sala])&&sala<ULT?'<button data-a="sigue" class="grande"><b>Siguiente cuarto</b></button>':''}`;
  if(centra){const v=$('#vista');requestAnimationFrame(()=>v.scrollLeft=(v.scrollWidth-v.clientWidth)/2)}
  pintaVentana()}
 
@@ -74,7 +75,7 @@ const listoPista={};
 const pidCerca=()=>{const l=[...document.querySelectorAll('#cerca .mod')].map(m=>m.dataset.p).filter(p=>P[p]&&!hecho(p));return l[0]};
 let tP=0;function pintaPistas(){clearTimeout(tP);const b=$('#pistas');if(!b)return;const id=pidCerca();if(!id){b.innerHTML='';return}const p=P[id],n=npis(id),lib=p.req?.some(r=>!hecho(r));if(lib){b.innerHTML='';return}
  listoPista[id]??=n?Date.now():0;const s=Math.ceil((listoPista[id]-Date.now())/1000);
- b.innerHTML=`${p.pistas.slice(0,n).map((t,i)=>`<p><b>Pista ${i+1}.</b> ${t}</p>`).join('')}${n<3?`<button data-a="pista" class="suave" ${s>0?'disabled':''}>${s>0?`Otra pista en ${s}`:n==2?'Última pista (trae la respuesta)':n?'Otra pista':'Pedir una pista'}</button>`:''}`;if(s>0)tP=setTimeout(pintaPistas,1000)}
+ b.innerHTML=`${n?'<img src="img/luna.webp" alt="Luna" class="consejera">':''}${p.pistas.slice(0,n).map((t,i)=>`<p><b>Pista ${i+1}.</b> ${t}</p>`).join('')}${n<3?`<button data-a="pista" class="suave" ${s>0?'disabled':''}>${s>0?`Otra pista en ${s}`:n==2?'Última pista (trae la respuesta)':n?'Otra pista':'Pídele una pista a Luna'}</button>`:''}`;if(s>0)tP=setTimeout(pintaPistas,1000)}
 
 /* libreta, cuartos, menú y premio */
 function pintaVentana(){const v=$('#ventana');v.hidden=!ventana;if(!ventana){v.innerHTML='';return}const[k,a]=ventana.split(':');let h='';
@@ -82,20 +83,20 @@ function pintaVentana(){const v=$('#ventana');v.hidden=!ventana;if(!ventana){v.i
  if(k=='cuartos')h=`<h2>Cuartos</h2><p>Puedes regresar cuando quieras. A veces hace falta.</p><div class="cuartos">${SALAS.map((s,i)=>i<=tope()?`<button data-a="ir" data-v="${i}" class="${i==sala?'on':''}" style="background-image:url(img/${s.img}.webp)"><b>${i+1}. ${s.n}</b></button>`:`<i><b>${i+1}. ?</b></i>`).join('')}</div>`;
  if(k=='menu')h=`<h2>El sueño de Bella</h2>${ses.sala?entrada():''}<div class="col"><button data-a="mudo">${SON.mudo()?'Poner música':'Quitar música'}</button><button data-a="repite">Repetir lo que dijo Bella</button><button data-a="como">¿Cómo se juega?</button><button data-a="otra" class="suave">${seguro?'¿Seguro? Se borra el avance':'Empezar de cero'}</button><button data-a="salir" class="suave">Salir a la portada</button></div>`;
  if(k=='como')h=como()+'<button data-a="cierraV" class="grande">Entendido</button>';
- if(k=='premio'){const i=+a;h=`<div class="premio">${medalla(i)}<h2>¡Cuarto ${i+1} resuelto!</h2><p>Ganaron una medalla para el collar de Bella. Van ${i+1} de 9.</p><button data-a="sigue" class="grande">Seguir: ${SALAS[i+1].n.toLowerCase().replace('la luna','la Luna')}</button><button data-a="cierraV" class="suave">Quedarme a mirar</button></div>`}
+ if(k=='premio'){const i=+a;h=`<div class="premio">${medalla(i)}<h2>¡Cuarto ${i+1} resuelto!</h2><p>Ganaron una medalla para el collar de Bella. Van ${i+1} de ${ULT}.</p><button data-a="sigue" class="grande">Seguir: ${SALAS[i+1].n.toLowerCase().replace('la luna','la Luna').replace('holbox','Holbox')}</button><button data-a="cierraV" class="suave">Quedarme a mirar</button></div>`}
  v.innerHTML=`<div class="hoja" role="dialog">${k=='premio'?'':'<button class="redondo cierra" data-a="cierraV" aria-label="Cerrar">✕</button>'}<div class="dentro">${h}</div></div>`;const n=$('#notas');if(n)n.oninput=()=>mem.set('notas',n.value.slice(0,3000))}
-const como=()=>`<h2>¿Cómo se juega?</h2><ol class="como"><li><b>Mira el cuarto y toca las cosas.</b> Si es más ancho que tu pantalla, deslízalo. “Olfatear” te enseña qué se puede tocar.</li><li><b>Junta pistas.</b> Un reloj da una hora, la hora abre una caja, y la caja trae otra pista. Todo se guarda en la libreta.</li><li><b>Piensa antes de probar.</b> Si fallas varias veces, el candado se queda dormido un ratito.</li><li><b>Regresa si hace falta.</b> En “Cuartos” puedes volver a los anteriores.</li></ol><p>Son diez cuartos. No hay reloj ni sustos, y pedir pistas no resta nada.</p>`;
+const como=()=>`<h2>¿Cómo se juega?</h2><ol class="como"><li><b>Mira el cuarto y toca las cosas.</b> Si es más ancho que tu pantalla, deslízalo. “Olfatear” te enseña qué se puede tocar.</li><li><b>Junta pistas.</b> Un reloj da una hora, la hora abre una caja, y la caja trae otra pista. Todo se guarda en la libreta.</li><li><b>Piensa antes de probar.</b> Si fallas varias veces, el candado se queda dormido un ratito.</li><li><b>Regresa si hace falta.</b> En “Cuartos” puedes volver a los anteriores.</li></ol><p>Son doce cuartos. No hay reloj ni sustos, y pedirle pistas a Luna no resta nada: es quien le enseñó todo a Bella.</p>`;
 
 /* ---------- portada ---------- */
 const enlace=()=>location.origin+location.pathname+'#'+ses.sala;
 const entrada=()=>WEB&&ses?.sala?`<div class="entrada">${RED.qr(enlace())}<p>Escaneen el código con la cámara. No necesitan cuenta.<br>O abran <b>${esc((location.host+location.pathname).replace(/\/$/,''))}</b> y escriban <b class="t cod">${ses.sala}</b></p></div>`:'';
 let codMal='';
 function pintaPortada(){const p=$('#portada'),hay=run()&&!hecho('nubes');let h='';p.className='';
- if(jugando()&&hecho('nubes')){p.className='final';const m=Math.max(1,Math.round((doc('s_nubes').t-D.meta.ini)/60000)),pi=Object.keys(P).reduce((s,q)=>s+npis(q),0);h=`<h1>¡Bella despertó!</h1><p class="gr">${FR.fin}</p><p>Diez cuartos en ${m>=60?`${Math.floor(m/60)} h ${m%60} min`:m==1?'1 minuto':m+' minutos'}, con ${pi} ${pi==1?'pista':'pistas'}.</p><p><b>Premio:</b> un paseo de verdad. Bella ya está en la puerta.</p><button data-a="otra" class="suave">${seguro?'¿Seguro? Empieza desde cero':'Jugar otra vez'}</button>`}
+ if(jugando()&&hecho('nubes')){p.className='final';const m=Math.max(1,Math.round((doc('s_nubes').t-D.meta.ini)/60000)),pi=Object.keys(P).reduce((s,q)=>s+npis(q),0);h=`<h1>¡Bella despertó!</h1><p class="gr">${FR.fin}</p><p>Doce cuartos en ${m>=60?`${Math.floor(m/60)} h ${m%60} min`:m==1?'1 minuto':m+' minutos'}, con ${pi} ${pi==1?'pista':'pistas'}.</p><p><b>Premio:</b> un paseo de verdad. Bella y Luna ya están en la puerta.</p><button data-a="otra" class="suave">${seguro?'¿Seguro? Empieza desde cero':'Jugar otra vez'}</button>`}
  else if(portada=='como')h=como()+'<button data-a="aInicio" class="grande">Volver</button>';
  else if(ses&&ses.rol!='solo'){h=ses.anf||!WEB&&ses.rol=='tele'?`<h1>El sueño de Bella</h1>${entrada()||'<p>Abre este mismo juego en los otros aparatos, con tu misma cuenta, y elige “Jugar en grupo” y luego “Celular o iPad”.</p>'}<button data-a="empieza" class="grande">¡A soñar!</button>${hay?'<button data-a="continua">Seguir la partida</button>':''}<button data-a="salir" class="suave">Volver</button>`:`<h1>¡Ya casi entras!</h1><p>${conectado?'Esperando a que empiece la partida. Esta pantalla cambia sola.':'Conectando… revisa que tengas internet.'}</p>${ses.sala?`<p>Sala <b class="t cod">${ses.sala}</b></p>`:''}<button data-a="salir" class="suave">Volver</button>`}
  else if(portada=='grupo')h=`<h1>Jugar en grupo</h1><p>Cada quien explora en su aparato. Lo que uno resuelve se abre para todos.</p><div class="col"><button data-a="crea" data-v="tele"><b>Esta es la tele</b><small>Enseña el juego a todos, con música</small></button><button data-a="${WEB?'crea':'une'}" data-v="control"><b>Celular o iPad</b><small>${WEB?'Crear una sala sin tele, desde aquí':'Con la misma cuenta de Claude'}</small></button></div>${WEB?`<label for="cod">¿Ya hay una sala? Escribe su código</label><div class="fila"><input id="cod" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="CÓDIGO"><button data-a="une" data-v="control">Entrar</button></div>${codMal?`<p class="error">${codMal}</p>`:''}`:''}<button data-a="aInicio" class="suave">Volver</button>`;
- else h=`<h1>El sueño de Bella</h1><p class="gr">Se quedó dormida y ustedes están adentro de su sueño. Diez cuartos, más de treinta acertijos y una sola forma de salir: despertarla.</p><div class="col">${hay&&mem.get('solo')?'<button data-a="sigueSolo" class="grande">Seguir donde me quedé</button>':''}<button data-a="solo" class="${hay&&mem.get('solo')?'':'grande'}">${seguro?'¿Seguro? Se borra el avance':'Jugar en este aparato'}</button><button data-a="grupo">Jugar en grupo</button><button data-a="verComo" class="suave">¿Cómo se juega?</button></div>`;
+ else h=`<h1>El sueño de Bella</h1><p class="gr">Se quedó dormida y ustedes están adentro de su sueño. Doce cuartos, casi cuarenta acertijos y una sola forma de salir: despertarla.</p><div class="col">${hay&&mem.get('solo')?'<button data-a="sigueSolo" class="grande">Seguir donde me quedé</button>':''}<button data-a="solo" class="${hay&&mem.get('solo')?'':'grande'}">${seguro?'¿Seguro? Se borra el avance':'Jugar en este aparato'}</button><button data-a="grupo">Jugar en grupo</button><button data-a="verComo" class="suave">¿Cómo se juega?</button></div>`;
  const f=document.activeElement?.id=='cod'?$('#cod').value:null;p.innerHTML=`<div class="caja">${h}</div>`;if(f!=null&&$('#cod')){$('#cod').value=f;$('#cod').focus()}}
 
 /* ---------- conexión ---------- */
@@ -121,11 +122,11 @@ const A={
  salir(){const r=ses;sesion(null);portada='inicio';ventana='';cerca=null;seguro=false;luz=false;$('#cerca').hidden=true;SON.calla();if(WEB)try{history.replaceState(null,'',location.pathname)}catch{}pinta()},
  otra(){if(!seguro){seguro=true;return ventana?pintaVentana():pinta()}seguro=false;ventana='';nueva()},
  cierra(){cierra()},cierraV(){ventana='';seguro=false;pintaVentana()},menu(){ventana='menu';seguro=false;pintaVentana()},libreta(){ventana='libreta';pintaVentana();SON.fx('abre')},cuartos(){ventana='cuartos';pintaVentana()},como(){ventana='como';pintaVentana()},
- ir(v){SON.calla();entra(+v)},sigue(){SON.calla();const n=Math.min(9,sala<tope()?(ventana.startsWith('premio')?+ventana.split(':')[1]:sala)+1:sala),k='vi'+n,nuevo=!Object.keys(P).some(q=>P[q].s==n&&hecho(q));entra(n,nuevo)},
+ ir(v){SON.calla();entra(+v)},sigue(){SON.calla();const n=Math.min(ULT,sala<tope()?(ventana.startsWith('premio')?+ventana.split(':')[1]:sala)+1:sala),k='vi'+n,nuevo=!Object.keys(P).some(q=>P[q].s==n&&hecho(q));entra(n,nuevo)},
  olfatea(){const p=$('#puntos');p.classList.remove('huele');void p.offsetWidth;p.classList.add('huele');SON.fx('casi');clearTimeout(A.t);A.t=setTimeout(()=>p.classList.remove('huele'),3200)},
  luz(){luz=!luz;document.body.classList.toggle('luz',luz);SON.fx('clic');pinta();if(luz)avisa('Mueve el dedo o el ratón sobre el cuarto para alumbrar.')},
  pista(){const id=pidCerca();if(!id||npis(id)>2)return;listoPista[id]=Date.now()+45e3;guarda('p_'+id,{n:npis(id)+1});SON.fx('casi')},
- mudo(){SON.silencio(!SON.mudo());pintaVentana()},repite(){ventana='';pintaVentana();habla(SALAS[sala].dice,'mira','voz'+(sala+1))}};
+ mudo(){SON.silencio(!SON.mudo());pintaVentana()},repite(){ventana='';pintaVentana();habla(SALAS[sala].dice,SALAS[sala].pose||'mira',VOZ[sala])}};
 document.addEventListener('click',e=>{SON.despierta();const b=e.target.closest('[data-a]');if(b)return void A[b.dataset.a]?.(b.dataset.v);const o=e.target.closest('[data-o]');if(o){if(luz&&arrastre)return;return abre(o.dataset.o)}
  if(e.target.id=='cerca')return cierra();if(e.target.id=='ventana'&&!ventana.startsWith('premio'))return A.cierraV();if(e.target.closest('#habla'))return $('#habla').classList.remove('on')});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'){if(cerca)cierra();else if(ventana)A.cierraV()}});
