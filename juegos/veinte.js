@@ -27,13 +27,16 @@ const dentro = st => st.js.filter(j => j.va);
 
 function reparte(st) {
   st.mazo = mezcla([...PALOS.flatMap((_, c) => [...Array(11)].map((_, v) => ({ v, c }))), ...Array(4).fill('√'), ...Array(4).fill('*')]);
+  if (st.elim) for (const j of st.js) if (j.vivo && j.fichas < 1) { j.vivo = false; j.salio = st.mano; }
   for (const j of st.js) {
-    if (j.fichas < 3) { j.fichas += 10; j.prest++; }
+    if (!j.vivo) { Object.assign(j, { cartas: [], ops: [], raiz: false, quita: false, puso: 0, va: false, formula: null, gano: 0, dicho: '' }); continue; }
+    if (!st.elim && j.fichas < 3) { j.fichas += 10; j.prest++; }
     Object.assign(j, { cartas: [], raiz: false, por: false, quita: false, ops: ['+', '-', '/'], puso: 1, va: true, hablo: false, dicho: '', formula: null, gano: 0 });
   }
-  st.tope = Math.min(...st.js.map(j => j.fichas)); st.nivel = 1; st.res = null;
-  for (const j of st.js) { j.fichas--; st.bote++; let c; do c = st.mazo.pop(); while (typeof c == 'string'); j.cartas.push(c); }
-  for (const j of st.js) { abre(st, j); abre(st, j); }
+  const vivos = enJuego(st); st.tope = Math.min(...vivos.map(j => j.fichas)); st.res = null;
+  const ante = st.nivel = st.elim ? Math.min(st.tope, 1 + Math.floor((st.mano - 1) / 3)) : 1; // con eliminación, la entrada sube cada tres manos
+  for (const j of vivos) { j.fichas -= ante; j.puso = ante; st.bote += ante; let c; do c = st.mazo.pop(); while (typeof c == 'string'); j.cartas.push(c); }
+  for (const j of vivos) { abre(st, j); abre(st, j); }
   st.paso = 1; quitaOApuesta(st); suena(st, 'empieza');
 }
 function abre(st, j) {
@@ -97,7 +100,7 @@ function sigue(st) {
   if (st.fase == 'quita') { dentro(st).forEach(j => { if (j.quita) { j.ops = j.ops.filter(o => o != '*'); j.quita = false; } }); apuestas(st); }
   else if (st.fase == 'apuesta') { const j = st.js[st.turno]; habla(st, j, { t: st.nivel > j.puso ? 'retira' : 'iguala' }); }
   else if (st.fase == 'formula') destapa(st);
-  else if (st.fase == 'muestra') { if (st.mano >= st.de) { st.js.forEach(j => j.pts = j.fichas - j.prest * 10); pasa(st, 'fin', 0); suena(st, 'gana'); } else { st.mano++; st.js.forEach(j => j.listo = false); reparte(st); } }
+  else if (st.fase == 'muestra') { if (st.mano >= st.de || st.elim && st.js.filter(j => j.fichas > 0).length < 2) { st.js.forEach(j => { j.pts = j.fichas - j.prest * 10; if (st.elim && j.vivo && !j.fichas) { j.vivo = false; j.salio = st.mano; } }); puestos(st); pasa(st, 'fin', 0); suena(st, 'gana'); } else { st.mano++; st.js.forEach(j => j.listo = false); reparte(st); } }
 }
 /* Fuerza de una mano para la máquina: solo mira sus propias cartas. */
 function fuerza(j) {
@@ -105,9 +108,9 @@ function fuerza(j) {
   let s = 0; for (const v of [1, 3, 5, 7, 9]) { const b = mejores({ ...j, cartas: [...j.cartas, { v, c: 0 }] }, .3); s += Math.min(b.bajo.d, b.alto.d); } return s / 5;
 }
 JUEGOS.veinte = {
-  nombre: 'Uno o Veinte', min: 2, max: 8, maquinas: true, PALOS, cuenta, mejores,
+  nombre: 'Uno o Veinte', min: 2, max: 8, maquinas: true, elimina: true, PALOS, cuenta, mejores,
   crea(gente, op) {
-    const st = { ritmo: op.ritmo, mano: 1, de: [4, 7, 10][op.largo], bote: 0, js: mezcla(gente).map(g => ({ id: g.id, nombre: g.nombre, bot: g.bot, fichas: 15, prest: 0, pts: 0 })) };
+    const st = { ritmo: op.ritmo, elim: !!op.elim, mano: 1, de: (op.elim ? [6, 10, 15] : [4, 7, 10])[op.largo], bote: 0, js: mezcla(gente).map(g => ({ id: g.id, nombre: g.nombre, bot: g.bot, vivo: true, fichas: 15, prest: 0, pts: 0 })) };
     reparte(st); return st;
   },
   accion(st, id, a) {
@@ -115,7 +118,7 @@ JUEGOS.veinte = {
     if (st.fase == 'quita' && a.t == 'quita' && j.quita && ['+', '-', '*'].includes(a.o)) { j.ops = j.ops.filter(o => o != a.o); j.quita = false; if (!dentro(st).some(x => x.quita)) apuestas(st); }
     else if (st.fase == 'apuesta' && st.js[st.turno] == j && ['iguala', 'sube', 'retira'].includes(a.t)) habla(st, j, a);
     else if (st.fase == 'formula' && j.va && a.t == 'formula' && !j.cerro) { j.formula = { lado: a.lado, bajo: a.bajo, alto: a.alto }; if (a.ya) { j.cerro = true; if (dentro(st).every(x => x.cerro)) { dentro(st).forEach(x => x.cerro = false); destapa(st); } } }
-    else if (st.fase == 'muestra' && a.t == 'listo') { j.listo = true; if (st.js.every(x => x.listo || x.bot)) sigue(st); }
+    else if (st.fase == 'muestra' && a.t == 'listo') { j.listo = true; if (st.js.every(x => x.listo || x.bot || !x.vivo)) sigue(st); }
   },
   vence(st) { st.js.forEach(j => j.cerro = false); sigue(st); },
   maquina(st, id) {
@@ -131,11 +134,11 @@ JUEGOS.veinte = {
   vista(st, id) {
     const abierto = st.fase == 'muestra' && !st.res?.solo || st.fase == 'fin';
     return {
-      mano: st.mano, de: st.de, bote: st.bote, nivel: st.nivel, tope: st.tope, paso: st.paso, turno: st.fase == 'apuesta' ? st.js[st.turno].id : null, res: st.res,
-      js: st.js.map(j => ({ id: j.id, nombre: j.nombre, bot: j.bot, fichas: j.fichas, prest: j.prest, va: j.va, puso: j.puso, dicho: j.dicho, raiz: j.raiz, ops: j.ops, quita: j.quita, cerro: !!j.cerro, listo: !!j.listo, gano: j.gano, pts: j.pts, cartas: j.cartas.map((c, i) => i || j.id == id || abierto && j.va ? c : null), ...(abierto && j.va && j.val ? { formula: j.formula, val: { bajo: String(j.val.bajo), alto: String(j.val.alto) } } : {}) })),
+      mano: st.mano, de: st.de, elim: st.elim, bote: st.bote, nivel: st.nivel, tope: st.tope, paso: st.paso, turno: st.fase == 'apuesta' ? st.js[st.turno].id : null, res: st.res,
+      js: st.js.map(j => ({ id: j.id, nombre: j.nombre, bot: j.bot, vivo: j.vivo, salio: j.salio, rk: j.rk, fichas: j.fichas, prest: j.prest, va: j.va, puso: j.puso, dicho: j.dicho, raiz: j.raiz, ops: j.ops, quita: j.quita, cerro: !!j.cerro, listo: !!j.listo, gano: j.gano, pts: j.pts, cartas: j.cartas.map((c, i) => i || j.id == id || abierto && j.va ? c : null), ...(abierto && j.va && j.val ? { formula: j.formula, val: { bajo: String(j.val.bajo), alto: String(j.val.alto) } } : {}) })),
       yo: id
     };
   },
-  puntos: st => st.js.map(j => ({ id: j.id, p: j.pts }))
+  puntos: porPuesto
 };
 })();

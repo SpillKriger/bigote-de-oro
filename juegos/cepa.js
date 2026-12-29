@@ -77,13 +77,13 @@ function acaba(st, gana, porque) {
   }
   pasa(st, 'fin', 0); suena(st, 'gana');
 }
-const sigue = st => { if (st.fase == 'papel') pasa(st, 'charla', 90); else if (st.fase == 'charla') secreto(st); else if (st.fase == 'secreto') resuelve(st); else if (st.fase == 'parte') { st.ronda++; st.js.forEach(j => j.listo = false); pasa(st, 'charla', 180); } };
+const sigue = st => { if (st.fase == 'papel') pasa(st, 'charla', st.nivel == 1 ? 60 : 90); else if (st.fase == 'charla') secreto(st); else if (st.fase == 'secreto') resuelve(st); else if (st.fase == 'parte') { st.ronda++; st.js.forEach(j => j.listo = false); pasa(st, 'charla', st.nivel == 1 ? 120 : 180); } };
 
 JUEGOS.cepa = {
   nombre: 'Cepa Cero', min: 5, max: 12, maquinas: false, ROLES, reparto,
   crea(gente, op) {
     const roles = mezcla(reparto(gente.length)), nums = mezcla(gente.map((_, i) => i + 1));
-    const st = { ritmo: op.ritmo, ronda: 1, cura: 0, parte: [], pub: { cont: 0 }, js: gente.map((g, i) => ({ id: g.id, nombre: g.nombre, num: nums[i], rol: roles[i], vivo: true, inf: 0, prot: false, notas: [], plan: {}, prueba: null, dardo: roles[i] == 'sab' ? 1 : 0, antidoto: roles[i] == 'sab' ? 1 : 0, listo: false, pts: 0, esposas: roles[i] == 'pol' ? 2 * roles.filter(r => r == 'sab').length : 0 })) };
+    const st = { ritmo: op.ritmo, nivel: op.nivel, ronda: 1, cura: 0, parte: [], pub: { cont: 0 }, js: gente.map((g, i) => ({ id: g.id, nombre: g.nombre, num: nums[i], rol: roles[i], vivo: true, inf: 0, prot: false, notas: [], plan: {}, prueba: null, dardo: roles[i] == 'sab' ? 1 : 0, antidoto: roles[i] == 'sab' ? 1 : 0, listo: false, pts: 0, esposas: roles[i] == 'pol' ? 2 * roles.filter(r => r == 'sab').length : 0 })) };
     saca(st.js.filter(j => j.rol == 'civ')).inmune = true;
     pasa(st, 'papel', 60); suena(st, 'misterio'); return st;
   },

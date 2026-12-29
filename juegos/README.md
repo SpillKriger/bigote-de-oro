@@ -1,12 +1,20 @@
 # Los juegos de SpillKriger
 
-Cuatro juegos de estrategia para jugar en grupo desde el celular, con o sin tele. Nadie necesita cuenta: se entra con un QR.
+Ocho juegos galácticos para jugar en grupo desde el celular, con o sin tele. Son originales; el estilo se inspira en los concursos de estrategia de la televisión.
 
-- **Cepa Cero** (5 a 12): roles ocultos y un virus.
-- **Uno o Veinte** (2 a 8): póker de ecuaciones.
-- **Fauna** (3 a 10): subasta secreta de animales.
-- **Panal** (1 a 12): memoria y sumas.
+- **Toda la familia:** Aterrizaje, Eco, Panal Estelar, Fauna Estelar.
+- **Jóvenes:** Hiperreflejos, Eco, Panal Estelar, Cepa Cero.
+- **Adultos:** La Bóveda, Cepa Cero, Uno o Veinte, Fauna Estelar, Panal Estelar.
 
-Uno o Veinte y Fauna también se juegan contra la máquina. Es una página sin servidor propio: basta con publicar esta carpeta.
+El aparato que abre la sala guarda la partida y le manda a cada celular solo lo que esa persona puede ver, cifrado con el código de la sala.
 
-Pruebas de las reglas: `node pruebas/reglas.js`
+| Archivo | Qué hace |
+| --- | --- |
+| `base.js` | Piezas comunes, eliminación y puestos |
+| `cepa.js` … `boveda.js` | Las reglas de cada juego, sin pantalla |
+| `vistas.js` | Reglamento y pantallas de cada juego |
+| `tutorial.js` | Los videos de cómo se juega (escenas, tiempos y subtítulos) |
+| `app.js` | Entrada, salas, alarma y repaso de cada partida |
+| `red.js`, `sonido.js`, `arte.js` | Conexión, audio y dibujos |
+
+Pruebas de reglas: `node pruebas/reglas.js`
