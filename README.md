@@ -11,3 +11,7 @@ Escape room navideño, para 1 a 15 personas. Se juega en https://spillkriger.git
 Escape room de doce cuartos dentro del sueño de una perrita. Se juega en https://spillkriger.github.io/bigote-de-oro/bella/
 
 Ojo: el código contiene las respuestas.
+
+# Isla viva
+
+Compañera no oficial para jugar Catan en la mesa, de 3 a 8 personas, con un celular por jugador. Se abre en https://spillkriger.github.io/bigote-de-oro/isla-viva/
