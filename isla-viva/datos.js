@@ -8,7 +8,7 @@ augurio:{base:'Presagios',nav:'Mareas',lema:['El cielo cambia las reglas en cada
  pasos:n=>[['Se revela',`Desde la ronda 2, la app abre una carta de ${n?'marea':'presagio'} al empezar cada ronda.`],['Se cumple','Si dice "Ahora", todos la resuelven en ese momento. Si dice "Toda la ronda", vale hasta que todos jueguen su turno.'],['Se va','Al empezar la siguiente ronda llega otra carta y la anterior ya no cuenta.']],
  nota:'Si una carta te pide algo que no tienes, no pagas nada.',ronda:n=>`Se abre una carta de ${n?'marea':'presagio'} y todos la cumplen.`},
 secreto:{base:'Juramentos',nav:'Código pirata',lema:['Dos promesas secretas que valen puntos.','Dos pactos secretos que valen puntos.'],suma:'Hasta 4 puntos por jugador',
- pasos:n=>[['Elige en secreto',`Antes de empezar pasan el aparato. Cada quien ve 3 ${n?'pactos':'juramentos'} y se queda con 2.`],['Cúmplelos','Son metas en el tablero, como tener 3 ciudades. Nadie sabe cuáles tienes.'],['Cóbralos','En tu turno, después de los dados, enseña que lo cumpliste y cóbralo en la app. Ganas sus puntos y 1 recurso a tu elección.']],
+ pasos:n=>[['Elige en secreto',`Antes de empezar, cada quien ve 3 ${n?'pactos':'juramentos'} en su celular y se queda con 2. Quien no tenga celular los ve en la pantalla principal, sin que nadie más mire.`],['Cúmplelos','Son metas en el tablero, como tener 3 ciudades. Nadie sabe cuáles tienes.'],['Cóbralos','En tu turno, después de los dados, enseña en la mesa que lo cumpliste y cóbralo en tu celular o en la pantalla principal. Ganas sus puntos y 1 recurso a tu elección.']],
  nota:'Basta con cumplirlo en ese momento. Si después lo pierdes, conservas los puntos.',turno:n=>`Cobrar ${n?'un pacto':'un juramento'} si ya lo cumpliste.`},
 tesoro:{base:'La reliquia perdida',nav:'Mapa del tesoro',lema:['Tres reliquias enterradas bajo el tablero.','Tres cofres enterrados en el archipiélago.'],suma:'4 puntos en juego',
  pasos:n=>[['Paga y excava',`Una vez por turno, paga 1 carta cualquiera y toca en el mapa de la app una loseta que toque alguna de tus piezas: poblado, ciudad, carretera${n?' o barco':''}.`],['Sigue la pista',`La app dice a cuántas losetas está ${n?'el cofre':'la reliquia'}. Todos lo ven, y las losetas descartadas se oscurecen.`],['Encuéntrala primero',`Si excavas en el lugar exacto, ganas los puntos y 2 recursos a tu elección. Después empieza la búsqueda de la siguiente.`]],
@@ -29,8 +29,8 @@ const CARTAS=[
 ['Tributo al trono','La parte del capitán','Quien tenga más puntos le da 1 carta a quien tenga menos. Si hay empate, decide quien tiene el turno.',1],
 ['Duelo de honor','Duelo en cubierta','Quien tiene el turno reta a alguien. Cada uno tira un dado: el más alto le roba al otro 1 carta al azar. Si empatan, no pasa nada.',1],
 ['La caravana','El trueque','Cada jugador elige 1 de sus cartas y se la pasa a quien tiene a su izquierda. Todos al mismo tiempo.',1],
-['Subasta en la corte','Subasta en el muelle','Se subasta 1 carta de desarrollo. Cada quien esconde en el puño cuántos recursos paga y todos enseñan a la vez. Gana la oferta más alta; si hay empate, nadie.',1],
-['Fruto de la tierra','Tierra a la vista','Cada jugador toma 1 recurso de una loseta que toque alguno de sus poblados o ciudades.',1],
+['Subasta en la corte','Subasta en el muelle','Se subasta 1 carta de desarrollo. Cada quien esconde en el puño cuántos recursos paga y todos enseñan a la vez. Gana la oferta más alta y la paga al banco; si hay empate, nadie.',1],
+['La suerte está echada','Apuesta de taberna','Todos apuestan a la vez con la mano: puño cerrado es par y mano abierta es impar. Quien tiene el turno tira un dado, y quienes acertaron toman 1 recurso de su elección.',1],
 ['Caminos del rey','Rutas marcadas','Tu primera carretera de este turno cuesta solo 1 carta: madera o ladrillo.'],
 ['Maestros canteros','Carpinteros de ribera','Convertir un poblado en ciudad cuesta 1 mineral menos.'],
 ['Pueblo en marcha','Desembarco','Construir un poblado no cuesta lana.'],
@@ -43,37 +43,39 @@ const CARTAS=[
 ['','Viento en popa','En tu turno puedes mover 2 barcos en lugar de 1.',0,1],
 ['','Astillero en fiesta','Tu primer barco de este turno cuesta solo 1 carta: madera o lana.',0,1],
 ['','Fiebre del oro','Cuando una loseta de oro produzca, cada poblado toma 2 recursos y cada ciudad, 3.',0,1],
-['','Rescate en altamar','Quien tenga más barcos en el tablero toma 1 recurso de su elección. Si hay empate, cada uno toma 1.',1,1],
+['','Rescate en altamar','Quien tenga más barcos en el tablero toma 1 recurso de su elección. Si hay empate, cada uno toma 1. Si nadie tiene barcos, no pasa nada.',1,1],
 ['','Mar de tormenta','Nadie puede mover barcos. Construirlos sí se puede.',0,1],
 ['','Patente de corso','Quien tenga un poblado o ciudad en una isla pequeña toma 1 recurso de su elección.',1,1]
 ].map(([b,v,d,ya,nav,m])=>({b,v,d,ya:!!ya,nav:!!nav,m}));
 
-// [texto, puntos, caja (1: solo Navegantes), modo que necesita]
+// [texto, puntos, caja (1: solo Navegantes), modo que necesita, familia]. A nadie le tocan dos de la misma familia.
 const MISIONES=[
-['Ten 3 ciudades en el tablero.',1],
-['Ten poblados o ciudades en 2 puertos distintos.',1],
-['Toca con tus poblados y ciudades los 5 recursos.',1],
-['Ten un poblado y una ciudad tuyos tocando la misma loseta.',1],
-['Ten 2 caballeros jugados.',1],
-['Ten 4 poblados al mismo tiempo. Las ciudades no cuentan.',1],
-['Toca con tus poblados y ciudades un 6 y un 8.',1],
-['Ten en la mano 5 cartas del mismo recurso durante tu turno.',1],
-['Ten en la mano al menos 1 carta de cada recurso durante tu turno.',1],
-['Ten una ruta continua de 6 tramos.',1],
-['Toca con tus poblados y ciudades un 2 y un 12.',2],
-['Ten 4 ciudades en el tablero.',2],
-['Ten 4 caballeros jugados.',2],
-['Ten una ruta continua de 9 tramos.',2],
-['Toca con tus poblados y ciudades 8 números distintos.',2],
-['Ten al mismo tiempo la ruta más larga y el ejército más grande.',2],
-['Encuentra al menos 1 de los tesoros enterrados.',1,0,'tesoro'],
-['Dale 3 golpes a la bestia en toda la partida.',1,0,'bestia'],
-['Ten 5 barcos en el tablero.',1,1],
-['Ten un poblado o ciudad en una isla pequeña.',1,1],
-['Une dos de tus poblados o ciudades solo con barcos.',1,1],
-['Ten un poblado o ciudad tocando una loseta de oro.',1,1],
-['Ten poblados o ciudades en 2 islas pequeñas distintas.',2,1]
-].map(([t,p,nav,con])=>({t,p,nav:!!nav,con}));
+['Ten 3 ciudades en el tablero.',1,0,0,'ciudad'],
+['Ten poblados o ciudades en 2 puertos distintos.',1,0,0,'puerto'],
+['Toca con tus poblados y ciudades los 5 recursos.',1,0,0,'toca'],
+['Ten un poblado y una ciudad tuyos tocando la misma loseta.',1,0,0,'junto'],
+['Ten 2 caballeros jugados.',1,0,0,'caballero'],
+['Ten 4 poblados al mismo tiempo. Las ciudades no cuentan.',1,0,0,'poblado'],
+['Toca con tus poblados y ciudades un 6 y un 8.',1,0,0,'numero'],
+['Ten en la mano 5 cartas del mismo recurso durante tu turno.',1,0,0,'mano'],
+['Ten en la mano al menos 1 carta de cada recurso durante tu turno.',1,0,0,'mano'],
+['Ten una ruta continua de 6 tramos.',1,0,0,'ruta'],
+['Toca con tus poblados y ciudades un 2 y un 12.',2,0,0,'numero'],
+['Ten 4 ciudades en el tablero.',2,0,0,'ciudad'],
+['Ten 4 caballeros jugados.',2,0,0,'caballero'],
+['Ten una ruta continua de 9 tramos.',2,0,0,'ruta'],
+['Toca con tus poblados y ciudades 8 números distintos.',2,0,0,'numero'],
+['Ten al mismo tiempo la ruta más larga y el ejército más grande.',2,0,0,'titulo'],
+[['Encuentra al menos 1 de las reliquias perdidas.','Encuentra al menos 1 de los cofres enterrados.'],1,0,'tesoro','tesoro'],
+[['Dale 3 golpes al dragón en toda la partida.','Dale 3 golpes al kraken en toda la partida.'],1,0,'bestia','bestia'],
+['Ten 5 barcos en el tablero.',1,1,0,'barco'],
+['Ten un poblado o ciudad en una isla pequeña.',1,1,0,'isla'],
+['Une dos de tus poblados o ciudades solo con barcos.',1,1,0,'barco'],
+['Ten un poblado o ciudad tocando una loseta de oro.',1,1,0,'oro'],
+['Ten poblados o ciudades en 2 islas pequeñas distintas.',2,1,0,'isla']
+].map(([t,p,nav,con,f])=>({t,p,nav:!!nav,con:con||null,f}));
+// El texto de una misión, con las palabras de la caja que se juega.
+const misionT=(i,nav)=>{const t=MISIONES[i].t;return Array.isArray(t)?t[nav?1:0]:t};
 
 const DURA={rapida:{n:'Rápida',m:30,d:'Unos 30 minutos'},normal:{n:'Normal',m:45,d:'Unos 45 minutos'},clasica:{n:'Sin reloj',m:0,d:'Con las reglas de siempre'}};
 const META={base:{rapida:8,normal:10,clasica:10},nav:{rapida:10,normal:12,clasica:12}};

@@ -11,7 +11,7 @@ async function toca(){if(!c||!cual||nivel<2||puesta==cual)return;const k=cual;pu
  let b;try{b=await trae(k)}catch{if(puesta==k)puesta=null;return}if(cual!=k||puesta!=k)return;
  const s=c.createBufferSource(),g=c.createGain(),t=c.currentTime+.05;s.buffer=b;if(LAZO[k]){s.loop=true;[s.loopStart,s.loopEnd]=LAZO[k]}s.connect(g).connect(mu);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(k=='victoria'?.02:.8));s.start(t);fuente={s,g}}
 function despierta(){try{if(!c){c=new(window.AudioContext||window.webkitAudioContext)();const L=c.createDynamicsCompressor();L.threshold.value=-5;L.ratio.value=14;L.knee.value=4;L.attack.value=.002;L.release.value=.18;L.connect(c.destination);
-  mu=c.createGain();mu.gain.value=0;duck=c.createGain();fxg=c.createGain();fxg.gain.value=1;mu.connect(duck).connect(L);fxg.connect(L);trae('efectos').then(b=>efx=b).catch(()=>{});c.onstatechange=()=>{avisa();if(viva())toca()};vol();toca()}
+  mu=c.createGain();mu.gain.value=0;duck=c.createGain();fxg=c.createGain();fxg.gain.value=.85;mu.connect(duck).connect(L);fxg.connect(L);trae('efectos').then(b=>efx=b).catch(()=>{});c.onstatechange=()=>{avisa();if(viva())toca()};vol();toca()}
  if(c.state!='running'&&!document.hidden)c.resume()?.catch?.(()=>{})}catch{}}
 document.addEventListener('visibilitychange',()=>{if(!c)return;if(document.hidden)c.suspend();else c.resume()});
 return{TOMA,LAZO,despierta,viva,avisar(f){avisa=f},

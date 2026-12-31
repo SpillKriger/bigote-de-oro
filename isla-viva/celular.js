@@ -17,6 +17,7 @@ async function conecta(){if(red||!RED.vale(sala))return;red={};local.set('celsal
 function llega(m){ultimo=Date.now();
  if(m.k=='v'){pide=false;error='';const antes=v;v=m.v;L=null;desfase=Date.now()-v.reloj;espera=0;novedades(antes);pinta()}
  else if(m.k=='l'){v=null;L=m;pinta()}
+ else if(m.k=='av'){espera=0;ya='';pinta();aviso(String(m.t||''))}
  else if(m.k=='no'){pide=false;error=m.t;pinta()}
  else if(m.k=='fin'){v=null;L=null;error='Cerraron la sala.';sala='';local.set('celsala',null);red.cierra();red=null;hoja.open&&hoja.close();pinta()}}
 function novedades(a){
@@ -32,7 +33,7 @@ const A={
  unir(){const c=RED.limpia($('#cod').value);if(!RED.vale(c)){error='El código son 6 letras.';return pinta()}error='';sala=c;conecta();pinta()},
  tele(){const c=RED.limpia($('#cod').value);if(!RED.vale(c)){error='Escribe primero el código de 6 letras.';return pinta()}location.hash='tele='+c;location.reload()},
  entra(){const n=$('#nombre').value.trim();if(!n){error='Escribe tu nombre.';return pinta()}local.set('nombre',n);error='';pide=true;manda({k:'entra',n});pinta()},
- lugar(i){error='';pide=true;manda({k:'entra',n:'',i:+i});pinta()},
+ lugar(i){error='';pide=true;manda({k:'entra',n:'',lu:+i});pinta()},
  otra(){red?.cierra?.();red=null;en=false;L=null;v=null;sala='';error='';local.set('celsala',null);history.replaceState(null,'','#entrar');pinta()},
  salir(){hoja.close();manda({k:'sal'});setTimeout(A.otra,250)},
  inicio(){local.set('celsala',null);location.hash='inicio';location.reload()},
@@ -73,12 +74,12 @@ function pantalla(){
  if(v.vista=='fin'){const g=v.jug[v.gana];return`<section class="cuerpo cel fin"><div class="lauro" style="--c:${COL[g.c]}"><small>${v.gana==v.yo?'¡Ganaste!':'Ganó'}</small><h1>${esc(g.n)}</h1><p>Con ${pl(g.p,'punto','puntos')}</p></div><div class="panel">${v.jug.map((x,i)=>[x,i]).sort((a,b)=>(b[1]==v.gana)-(a[1]==v.gana)||b[0].p-a[0].p).map(([x])=>`<div class="cuenta">${ficha(x.c)}<b>${esc(x.n)}</b><output>${x.p}</output></div>`).join('')}</div></section>`}
  return juego()}
 const botones=()=>`<div class="suma"><button data-a="suma" data-v="1"><b>+1</b>Poblado nuevo</button><button data-a="suma" data-v="1"><b>+1</b>Subí a ciudad</button><button data-a="suma" data-v="1"><b>+1</b>Carta de punto</button>${v.nis?`<button data-a="suma" data-v="isla" ${v.is>=v.nis?'disabled':''}><b>+1</b>Primer poblado en una isla pequeña</button>`:''}<button data-a="suma" data-v="ruta" aria-pressed="${v.ruta}"><b>+2</b>Ruta más larga</button><button data-a="suma" data-v="ejer" aria-pressed="${v.ejer}"><b>+2</b>Ejército más grande</button><button data-a="suma" data-v="-1"><b>−1</b>Quitar un punto</button></div>`;
-function juego(){const j=v.jug[v.yo],mio=v.vista=='juego'&&v.ac==v.yo,tur=mio&&!v.seg,o=v.jug[v.ac],t=v.tiro,n=v.jug.length,falta=(v.yo-v.turno+n)%n,extra=v.par&&!v.seg&&(v.turno+v.par)%n==v.yo,puede=tur&&t&&!rueda;
+function juego(){const j=v.jug[v.yo],mio=v.vista=='juego'&&v.ac==v.yo,tur=mio&&!v.seg,o=v.jug[v.ac],t=v.tiro,n=v.jug.length,falta=v.seg?(v.yo-v.turno-1+n)%n:(v.yo-v.turno+n)%n,extra=v.par&&!v.seg&&(v.turno+v.par)%n==v.yo,puede=tur&&t&&!rueda;
  if(v.vista=='cierre')return`<section class="cuerpo cel">${cab('Se acabó el tiempo','Enseña tus cartas de punto ocultas y súmalas aquí.')}<div class="panel"><h2>Llevas ${pl(j.p,'punto','puntos')}</h2>${botones()}</div></section>`;
  const ev=v.esc?.l.map(([a,b])=>`<p><b>${esc(a)}.</b> ${esc(b)}</p>`).join('');
  return`<header class="yo" style="--c:${COL[j.c]}"><button data-a="menu" aria-label="Menú">${ficha(j.c)}<b>${esc(j.n)}</b></button><output>${j.p}<small> de ${v.meta}</small></output></header>
  <section class="cel vivo">
- <div class="estado${mio?' mio':''}"><small>${v.ult?'Última ronda':'Ronda '+v.ronda} <span id="hora"></span></small><h1>${tur?'¡Es tu turno!':mio?'Tu acción extra':`${v.seg?'Acción extra de':'Turno de'} ${esc(o.n)}`}</h1><p>${tur?(t?'Comercia y construye. Al terminar, pasa el turno.':'Tira los dados.'):mio?'Construye y cambia solo con el banco. No comercias con los demás.':extra?'Prepárate: al terminar te toca una acción extra.':falta==1?'Después sigues tú.':`Faltan ${falta||n} turnos para el tuyo.`}</p>
+ <div class="estado${mio?' mio':''}"><small>${v.ult?'Última ronda':'Ronda '+v.ronda} <span id="hora"></span></small><h1>${tur?'¡Es tu turno!':mio?'Tu acción extra':`${v.seg?'Acción extra de':'Turno de'} ${esc(o.n)}`}</h1><p>${tur?(t?'Comercia y construye. Al terminar, pasa el turno.':'Tira los dados.'):mio?'Construye y cambia solo con el banco. No comercias con los demás.':extra?'Prepárate: al terminar te toca una acción extra.':falta==0?'Sigues tú.':falta==1?(v.seg?'Falta 1 turno para el tuyo.':'Después sigues tú.'):`Faltan ${falta} turnos para el tuyo.`}</p>
  ${t?`<div class="tirada">${t.a?[t.a,t.b].map(x=>`<i class="dd${rueda?' rueda':''}">${cara(rueda?1+Math.floor(Math.random()*6):x)}</i>`).join(''):''}${rueda?'':`<output class="${t.s==7?'siete':''}">${t.s}</output><p>${esc(v.dice)}</p>`}</div>`:''}</div>
  ${ev?`<div class="panel suceso">${ev}</div>`:''}
  ${v.mis?`<div class="panel"><h2>Mis ${v.nav?'pactos':'juramentos'} <button class="ojo" data-a="tapa">${tapado?'Ver':'Tapar'}</button></h2>${v.mis.map(([t,p,ok],k)=>`<div class="mision${ok?' ok':''}"><p>${tapado?'Secreto':t}</p><small>${pl(p,'punto','puntos')}</small>${ok?'<b>Cumplido</b>':tapado?'':`<button data-a="cobra" data-v="${k}" ${mio&&t&&!rueda?'':'disabled'}>${mio?t?'¡Ya lo cumplí!':'Primero tira los dados':'Se cobra en tu turno'}</button>`}</div>`).join('')}</div>`:''}
