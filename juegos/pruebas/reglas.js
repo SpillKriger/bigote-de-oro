@@ -1,6 +1,6 @@
 // Juega miles de partidas al azar y revisa que ninguna se atore ni pierda fichas.  node pruebas/reglas.js
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
-const src = ['base', 'cepa', 'veinte', 'fauna', 'panal', 'aterriza', 'eco', 'turbo', 'boveda'].map(f => fs.readFileSync(path.join(__dirname, '..', f + '.js'), 'utf8')).join('\n');
+const src = ['base', 'cepa', 'veinte', 'fauna', 'panal', 'aterriza', 'eco', 'turbo', 'boveda', 'medio', 'mina', 'aduana', 'apagon'].map(f => fs.readFileSync(path.join(__dirname, '..', f + '.js'), 'utf8')).join('\n');
 let t = 0; const { JUEGOS } = vm.runInNewContext(src + '\nRELOJ=()=>T();({JUEGOS})', { T: () => t, Math, console });
 const gente = (n, bot) => [...Array(n)].map((_, i) => ({ id: 'p' + i, nombre: 'P' + i, bot }));
 const pick = l => l[Math.floor(Math.random() * l.length)];
@@ -65,3 +65,23 @@ console.log('eco ok');
 const tp = {}; for (const [q, f] of Object.entries(JUEGOS.boveda.T)) for (let k = 0; k < Math.min(M, 200); k++) { const o = f({}); assert(o.resp && o.porque && o.texto, q); if (o.op) assert.equal(o.op.filter(x => x == o.resp).length, 1); else assert(/^\d+$/.test(o.resp), q + o.resp); (tp[q] ??= []).push(o.pistas.length); if (!k) console.log(' ', q, JSON.stringify(o)); }
 for (let k = 0; k < M; k++) { const J = JUEGOS.boveda, n = 1 + k % 8, st = J.crea(gente(n), { ritmo: 1, largo: k % 3, nivel: 2, elim: k % 2 }); let p = 0; while (st.fase != 'fin') { assert(++p < 100); if (st.fase == 'problema') { const v = J.vista(st, 'p0'); assert(!('resp' in v.q) && !('porque' in v.q)); for (const j of st.js) if (Math.random() < .7) J.accion(st, j.id, { t: 'abre', v: Math.random() < .6 ? st.q.resp : 'x' }); if (st.fase != 'problema') continue; } J.vence(st); } }
 console.log('bóveda ok');
+
+// Punto Medio: cuentas conocidas
+{ const m = JUEGOS.medio.medio, f = l => JSON.stringify([m(l).centro, m(l).junto]); assert.equal(f([5, 9, 17, 21, 28]), '[[17],[9,21]]'); assert.equal(f([4, 8, 10, 20]), '[[8,10],[4,20]]'); assert.equal(f([7, 7, 3]), '[[3],[]]'); assert.equal(f([7, 7]), '[[],[]]'); assert.equal(f([]), '[[],[]]'); }
+for (const elim of [0, 1]) for (const id of ['medio', 'mina', 'aduana']) {
+  let r = 0, q = 0, pts = 0, caen = 0, minas = 0, u = null, cap = 0, otros = 0;
+  for (let k = 0; k < M; k++) {
+    const n = (id == 'mina' ? 2 : 3) + k % 10; u = null;
+    const st = maquinas(id, n, k % 3, s => {
+      if (id == 'mina') { if (s.fase == 'cierre' && u != s.ronda) { u = s.ronda; minas++; caen += s.motivo == 'derrumbe'; } if (s.fase == 'cava') { const cr = s.camino.reduce((a, c) => a + (c.n || 0), 0), en = s.js.reduce((a, j) => a + j.bolsa + (j.den ? 0 : j.gano), 0) + s.resto; assert.equal(cr, en, 'se pierden cristales'); } }
+      if (id == 'aduana') { const o = s.js.find(j => j.vivo && j.id != s.quien), v = J => JUEGOS.aduana.vista(s, J); if (s.fase == 'pregunta') { assert(!('contra' in v(o.id)) && !('ilegal' in v(null)) && 'contra' in v(s.quien)); } if (s.fase == 'revela' && u != s.ronda) { u = s.ronda; const c = s.js.find(j => j.id == s.quien); cap += c.gano; } }
+      if (id == 'medio' && s.fase == 'elige') assert(!('va' in JUEGOS.medio.vista(s, 'p0').js[1]));
+    }, { elim, nivel: k % 3 });
+    r += st.ronda; q += st.js.filter(j => j.vivo).length; pts += st.js.reduce((a, j) => a + j.pts, 0) / n;
+    if (elim) assert(st.js.filter(j => j.vivo).length >= 2); else assert.equal(st.js.filter(j => j.vivo).length, n);
+  }
+  console.log(id, elim ? 'con eliminación' : 'sin', 'rondas', (r / M).toFixed(1), 'quedan', (q / M).toFixed(1), 'puntos', (pts / M).toFixed(1), id == 'mina' ? 'derrumbes ' + (caen / minas).toFixed(2) : id == 'aduana' ? 'por capitanía ' + (cap / r).toFixed(1) : '');
+}
+// Apagón: siempre cambia algo, la solución es esa y no se filtra
+for (let k = 0; k < M; k++) { const J = JUEGOS.apagon, n = 1 + k % 6, st = J.crea(gente(n), { ritmo: 1, largo: k % 3, nivel: k % 3, elim: k % 4 > 1 }); let p = 0; while (st.fase != 'fin') { assert(++p < 400, 'apagón atorado'); assert.deepEqual([...st.antes.keys()].filter(i => st.antes[i] != st.ahora[i]).join(), [...st.sol].sort((a, b) => a - b).join()); assert.equal(new Set(st.ahora).size, st.ahora.length); if (st.fase == 'busca') { const v = J.vista(st, 'p0'); assert(!('sol' in v) && !('antes' in v)); for (const j of st.js) if (Math.random() < .9) J.accion(st, j.id, { t: 'cosa', i: Math.random() < .8 ? st.sol[0] : 0, ms: 900 }); if (st.fase != 'busca') continue; } if (st.fase == 'oscuro') assert(!J.vista(st, 'p0').cosas); J.vence(st); } }
+console.log('apagón ok');

@@ -72,6 +72,40 @@ const INFO = {
     si: ['Usar papel y lápiz.', 'Volver a leer las pistas todas las veces que quieras.', 'Pedir más tiempo antes de empezar, en «Tiempo para pensar».'], no: ['Buscar la respuesta en internet.', 'Probar al azar: cada falla cuesta.', 'Decir la respuesta en voz alta antes de que termine la ronda.'] }
 };
 
+Object.assign(INFO, {
+  medio: { lema: 'No gana el más alto ni el más bajo: gana el de en medio', dura: '5 a 10 min', reglas: [
+    'En cada ronda, todos eligen <b>un número del 1 al 30</b>, en secreto y al mismo tiempo.',
+    'Si dos o más personas eligen <b>el mismo número, se cancela</b> y no ganan nada.',
+    'Los números que quedan se forman de menor a mayor. El de <b>en medio gana 3 puntos</b> y los que están junto ganan 1.',
+    'Si la fila es par hay <b>dos números en medio</b>, y los dos ganan 3.',
+    'En la última ronda todo vale el doble.'],
+    elim: 'Con eliminación, cada dos rondas queda fuera quien tenga menos puntos, hasta que quedan dos.',
+    si: ['Anunciar tu número, aunque sea mentira.', 'Ponerte de acuerdo con alguien.', 'Cambiar de idea antes de tocar «Elegir».'], no: ['Enseñar tu número antes de que elijan todos.', 'Cambiarlo después de elegirlo.'] },
+  mina: { lema: 'Junta cristales y sal antes del derrumbe', dura: '5 a 15 min', reglas: [
+    'Todos entran juntos a la mina. En cada paso aparecen <b>cristales</b>, que se reparten por igual, o un <b>peligro</b>.',
+    'El primer peligro de cada tipo es solo un aviso. Si sale <b>el mismo por segunda vez</b>, la mina se derrumba y quien siga adentro pierde lo que traía.',
+    'Después de cada paso decides en secreto: <b>seguir</b> o <b>volver a la nave</b>.',
+    'Al volver, guardas tus cristales. También te llevas los que <b>sobraron en el camino</b>, repartidos con quienes vuelvan contigo.',
+    'Gana quien junte más cristales guardados al final de todas las minas.'],
+    elim: 'Con eliminación, al terminar cada mina queda fuera quien tenga menos cristales, hasta que quedan dos.',
+    si: ['Decir que vas a seguir y luego volver.', 'Animar a los demás a quedarse.', 'Volver desde el primer paso.'], no: ['Enseñar tu decisión antes de tiempo.', 'Volver a entrar a la misma mina.', 'Tardarte de más: si se acaba el tiempo, vuelves a la nave.'] },
+  aduana: { lema: '¿Dice la verdad o esconde algo?', dura: '10 a 20 min', reglas: [
+    'Por turnos, cada quien es <b>capitán</b>. En secreto elige si su nave lleva <b>carga legal</b> o <b>contrabando</b>.',
+    'Siempre dice que su carga es legal. Los demás le hacen <b>preguntas en voz alta</b>.',
+    'Luego cada quien decide en su celular: <b>dejarlo pasar</b> o <b>revisar la nave</b>.',
+    'Aciertas si dejas pasar la carga legal o revisas el contrabando. Cada acierto vale <b>1 punto</b>.',
+    'El capitán gana por cada persona que se equivoca: <b>1 punto</b> si su carga era legal y <b>2</b> si pasó contrabando.'],
+    elim: 'Con eliminación, cuando todos ya fueron capitán quedan fuera los puntajes más bajos. En la última vuelta juegan dos.',
+    si: ['Mentir, exagerar e inventar historias.', 'Portarte sospechoso aunque digas la verdad.', 'Preguntar lo que quieras.'], no: ['Enseñar la pantalla del capitán.', 'Que el capitán se quede callado: tiene que contestar.', 'Cambiar tu decisión después de tocarla.'] },
+  apagon: { lema: 'Se va la luz y algo cambia', dura: '5 a 10 min', reglas: n => [
+    'Aparecen varias cosas en la nave. <b>Memorízalas</b> con su lugar.',
+    'Se va la luz unos segundos.',
+    n ? 'Cuando regresa, <b>una cosa es distinta</b> o <b>dos cambiaron de lugar</b>. Toca lo que cambió; si fueron dos, basta con una.' : 'Cuando regresa, <b>una cosa es distinta</b>. Tócala.',
+    'Acertar vale <b>2 puntos</b>, y quien lo encuentra primero gana 1 más.',
+    'Cada vez hay más cosas en la nave.'],
+    elim: 'Con eliminación tienes tres vidas. Cada error quita una, y sin vidas quedas fuera. Si juegas sin compañía siempre hay tres vidas.',
+    si: ['Decir los nombres en voz baja para acordarte.', 'Tomarte tu tiempo: solo cuenta tu primer toque.'], no: ['Tomarle foto a la pantalla.', 'Apuntar las cosas en papel.', 'Decir la respuesta antes de que todos toquen.'] }
+});
 const marcador = (js, yo, x = () => '') => js.length > 1 ? `<ul class="marca">${[...js].sort((a, b) => (b.vivo !== false) - (a.vivo !== false) || b.pts - a.pts).map(j => `<li class="${j.id == yo ? 'soy' : ''} ${j.vivo === false ? 'ya' : ''}">${esc(j.nombre)} <b>${j.pts}</b>${x(j)}</li>`).join('')}</ul>` : '';
 const seFue = v => v.fuera?.length ? `<p class="sefue"><i>${ARTE.nave}</i><span><b>${esc(lista(v.fuera))}</b> ${v.fuera.length > 1 ? 'quedan' : 'queda'} fuera del juego.</span></p>` : '';
 const escudos = n => `<span class="vidas" role="img" aria-label="${n} de 3">${[0, 1, 2].map(i => `<i class="${i < n ? '' : 'no'}">${ARTE.escudo}</i>`).join('')}</span>`;
@@ -209,4 +243,57 @@ V.boveda = (v, tv, fase) => {
   const pie = !puede ? '' : no ? `<p class="trabado">Teclado bloqueado: <b>${yo.traba}</b></p>` : `${q.pregunta ? `<p class="pregunta">${q.pregunta}</p>` : ''}${q.op ? `<div class="opciones">${q.op.map(o => bt(o, { l: 'opta', v: o }, L.clave == o ? 'on' : 'suave')).join('')}</div>` : `<div class="teclado">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => bt(n, { l: 'digito', v: n }, 'suave')).join('')}</div>`}<div class="fila">${q.op ? '' : bt('Borrar', { l: 'digito', v: -1 }, 'suave', !val) + `<output class="visor">${val || '…'}</output>`}${bt('Abrir', { l: 'abrir' }, 'grande', !lleno)}</div>`;
   const guia = tv || !yo ? 'Resuelvan en su celular. Quien abre primero gana más.' : !yo.vivo ? 'Quedaste fuera. Puedes intentar resolverlo en tu cabeza.' : yo.ok ? `La abriste en ${yo.ok}.º lugar. No digas la respuesta.` : no ? 'Esa no era. Vuelve a leer las pistas.' : 'Piensa antes de tocar: si fallas pierdes un punto.';
   return { guia, cuerpo: tv ? `<div class="dos">${caso}<div>${m}</div></div>` : caso + m, pie };
+};
+
+/* ---------- Punto Medio ---------- */
+V.medio = (v, tv, fase) => {
+  const yo = v.yo, ver = fase == 'llegada'; if (fase == 'fin') return finales(v);
+  const cab = `<p class="mias">Ronda <b>${v.ronda}</b> de ${v.de}${v.ronda == v.de ? '. <b>Todo vale el doble</b>' : ''}</p>`, m = marcador(v.js, yo?.id, j => ver && j.gano ? `<em>+${j.gano}</em>` : ''), mio = yo && v.js.find(j => j.id == yo.id);
+  if (!ver) {
+    const abre = yo?.vivo && yo.va == null, pie = abre ? bt(L.va ? `Elegir el ${L.va}` : 'Toca un número', { t: 'numero', n: L.va }, 'grande', !L.va) : '';
+    return { guia: !yo || tv ? 'Cada quien elige un número en secreto. Gana el que quede en medio.' : !yo.vivo ? 'Quedaste fuera. Puedes seguir mirando.' : abre ? 'Elige un número. Gana el de en medio, y los repetidos se cancelan.' : `Elegiste el <b>${yo.va}</b>. ${espera(v.js)}.`, cuerpo: cab + (abre ? `<div class="numeros">${[...Array(v.tope)].map((_, i) => bt(i + 1, { l: 'elegir', v: i + 1 }, L.va == i + 1 ? 'on' : 'suave')).join('')}</div>` : `<div class="listos medio"><i>${ARTE.j.medio}</i></div>${nota(espera(v.js))}`) + m, pie };
+  }
+  const l = v.js.filter(j => j.va != null).sort((a, b) => a.va - b.va), max = Math.max(...l.map(j => j.gano)), no = v.js.filter(j => j.va == null && (j.vivo || j.salio == v.ronda));
+  const grupos = []; for (const j of l) { const g = grupos.at(-1); if (g && g.n == j.va) g.l.push(j); else grupos.push({ n: j.va, l: [j] }); }
+  const fila = `<ol class="hilera">${grupos.map((g, i) => { const a = g.l[0]; return `<li class="${a.rep ? 'rep' : a.gano == max && max ? 'enmedio' : a.gano ? 'junto' : ''}" style="--i:${i}"><b>${g.n}</b><span>${g.l.map(j => esc(j.nombre)).join(', ')}</span><em>${a.rep ? 'Se cancelan' : a.gano ? '+' + a.gano : ''}</em></li>`; }).join('')}</ol>`;
+  return { guia: !mio || mio.va == null ? (max > 0 ? 'Estos son los números, de menor a mayor.' : 'Nadie quedó en medio.') : mio.rep ? 'Alguien más eligió tu número: se cancelan.' : mio.gano == max ? `¡Quedaste en medio! Ganas <b>${mio.gano}</b>.` : mio.gano ? `Quedaste junto al de en medio. Ganas <b>${mio.gano}</b>.` : 'Quedaste lejos del centro.', cuerpo: cab + seFue(v) + fila + (no.length ? nota('No eligieron: ' + esc(lista(no.map(j => j.nombre)))) : '') + m };
+};
+/* ---------- Mina Estelar ---------- */
+V.mina = (v, tv, fase) => {
+  const yo = v.yo; if (fase == 'fin') return finales(v);
+  const P = JUEGOS.mina.PELIGRO, u = v.camino.at(-1), cae = v.motivo == 'derrumbe', den = v.js.filter(j => j.den), van = v.camino.filter(c => c.p != null);
+  const casilla = (c, i) => `<li class="${c.n ? 'cris' : 'pel'} ${i == v.camino.length - 1 ? 'ult' : ''} ${cae && c.p != null && c.p == u.p ? 'mal' : ''}"><i>${c.n ? ARTE.cristal : ARTE.peligro[c.p]}</i>${c.n ? `<b>${c.n}</b>` : ''}</li>`;
+  const cab = `<p class="mias">Mina <b>${v.ronda}</b> de ${v.de}, paso ${v.paso}</p>`, camino = `<ul class="camino">${v.camino.map(casilla).join('')}</ul>`;
+  const carta = `<div class="hallazgo ${u.n ? '' : 'pel'} ${cae ? 'cae' : ''}"><i>${u.n ? ARTE.cristal : ARTE.peligro[u.p]}</i><div><h2>${u.n ? `${u.n} cristales` : P[u.p]}</h2><p>${u.n ? `${v.cada} para cada quien` : cae ? 'Salió por segunda vez: ¡derrumbe!' : 'Es un aviso. Si sale otra vez, se derrumba.'}</p></div></div>`;
+  const avisos = van.length && !cae ? `<div class="avisos"><span>${van.length == 1 ? 'Un peligro ya avisó' : van.length + ' peligros ya avisaron'}</span>${van.map(c => `<i>${ARTE.peligro[c.p]}</i>`).join('')}</div>` : '';
+  const bolsa = yo?.vivo && (yo.den || fase == 'cierre') && fase != 'cierre' ? `<div class="bolsa"><div><span>Traes contigo</span><b>${yo.bolsa}</b></div><div><span>Guardados</span><b>${yo.pts}</b></div><div><span>En el camino</span><b>${v.resto}</b></div></div>` : '';
+  const m = marcador(v.js, yo?.id, j => (j.den ? `<i class="mini-i" title="En la mina">${ARTE.cristal}</i>` : '') + (fase == 'cierre' && j.gano ? `<em>+${j.gano}</em>` : ''));
+  const puede = fase == 'cava' && yo?.den && yo.va == null;
+  const guia = fase == 'cava' ? (!yo || tv ? `Siguen adentro: ${esc(lista(den.map(j => j.nombre)))}.` : !yo.vivo ? 'Quedaste fuera. Puedes seguir mirando.' : !yo.den ? `Ya estás en la nave con tus cristales. Adentro ${den.length == 1 ? 'queda' : 'quedan'} ${den.length}.` : yo.va == null ? '¿Sigues adentro o vuelves a la nave?' : `${yo.va ? 'Sigues adentro' : 'Vas de regreso'}. ${espera(v.js)}.`) : fase == 'salen' ? `<b>${esc(lista(v.salen))}</b> ${v.salen.length > 1 ? 'vuelven' : 'vuelve'} a la nave${v.extra ? ` con ${v.extra} ${v.extra == 1 ? 'cristal' : 'cristales'} extra${v.salen.length > 1 ? ' cada quien' : ''}` : ''}.` : cae ? (yo?.vivo && !yo.gano && yo.perdio ? `Derrumbe. Perdiste los <b>${yo.perdio}</b> que traías.` : yo?.gano ? `Derrumbe, pero tú ya habías guardado <b>${yo.gano}</b>.` : '¡Se derrumbó la mina!') : 'Todos volvieron a la nave.';
+  return { guia, cuerpo: tv ? `<div class="dos"><div>${cab}${carta}${avisos}</div><div>${seFue(fase == 'cierre' ? v : {})}${camino}${m}${fase == 'cava' ? nota(espera(v.js)) : ''}</div></div>` : cab + seFue(fase == 'cierre' ? v : {}) + (fase == 'cierre' && !cae ? '' : carta) + bolsa + avisos + camino + m, pie: puede && !tv ? bt('Volver a la nave', { t: 'mina', v: 0 }, 'suave volver') + bt('Seguir adentro', { t: 'mina', v: 1 }, 'grande') : '' };
+};
+/* ---------- Aduana ---------- */
+V.aduana = (v, tv, fase) => {
+  const yo = v.yo; if (fase == 'fin') return finales(v);
+  const cap = v.js.find(j => j.id == v.cap), nom = esc(cap.nombre), ver = fase == 'revela', l = v.js.filter(j => j != cap && j.va != null), bot = cap.bot;
+  const cab = `<p class="mias">${v.de > 1 ? `Vuelta <b>${v.vuelta}</b> de ${v.de}. ` : ''}${v.faltan ? `Después ${v.faltan == 1 ? 'falta 1 capitán' : `faltan ${v.faltan} capitanes`}` : v.vuelta == v.de ? 'Es la última nave' : 'Última nave de esta vuelta'}</p>`;
+  const m = marcador(v.js, yo?.id, j => ver && j.gano ? `<em>+${j.gano}</em>` : ''), dice = `<div class="dice"><i>${ARTE.nave}</i><div><span>${yo?.cap ? 'Tú dices' : `${nom} dice`}</span><p>«Solo llevo ${v.legal}»</p></div></div>`;
+  if (fase == 'carga') return yo?.cap && !tv ? { guia: 'Te toca ser capitán. Elige tu carga sin que nadie vea.', cuerpo: cab + `<div class="cargas">${bt(`<i>${ARTE.caja}</i><b>Carga legal</b><span>Llevas ${v.legal}.</span><small>1 punto por cada persona que te revise</small>`, { t: 'carga', v: 0 }, 'legal')}${bt(`<i>${ARTE.foto('a0')}</i><b>Contrabando</b><span>Escondes ${v.ilegal}.</span><small>2 puntos por cada persona que te deje pasar</small>`, { t: 'carga', v: 1 }, 'ilegal')}</div>` + nota('Elijas lo que elijas, vas a decir que tu carga es legal.') } : { guia: `<b>${nom}</b> es capitán y está cargando su nave.`, cuerpo: cab + `<div class="listos medio"><i>${ARTE.j.aduana}</i><b>Cargando…</b></div>` + m };
+  if (fase == 'pregunta') {
+    const puede = yo?.vivo && !yo.cap && yo.va == null && !tv;
+    return { guia: yo?.cap && !tv ? 'Convéncelos. Contesta todo lo que te pregunten.' : !yo || tv ? (bot ? `¿Le creen a <b>${nom}</b>?` : `Háganle preguntas a <b>${nom}</b> y decidan en su celular.`) : !yo.vivo ? 'Quedaste fuera. Puedes seguir mirando.' : yo.va == null ? (bot ? `¿Le crees a <b>${nom}</b>?` : `Pregúntale a <b>${nom}</b> lo que quieras y decide.`) : `${yo.va ? 'Vas a revisar la nave' : 'La dejas pasar'}. ${espera(v.js)}.`,
+      cuerpo: cab + dice + (yo?.cap && !tv ? `<div class="mialma ${v.contra ? 'ilegal' : 'legal'}"><i>${v.contra ? ARTE.foto('a0') : ARTE.caja}</i><p>${v.contra ? `Pero escondes <b>${v.ilegal}</b>. Que no se den cuenta.` : 'Y es <b>verdad</b>. Haz que sospechen para que te revisen.'}</p></div>` : '') + (puede ? '' : nota(espera(v.js))) + m, pie: puede ? bt('Dejar pasar', { t: 'juzga', v: 0 }, 'pasa grande') + bt('Revisar la nave', { t: 'juzga', v: 1 }, 'revisa grande') : '' };
+  }
+  const mio = yo && v.js.find(j => j.id == yo.id), col = (t, x) => { const q = l.filter(j => !!j.va == x); return `<div class="voto ${x == v.contra ? 'si' : 'no'}"><h3>${t}</h3><p>${q.length ? esc(lista(q.map(j => j.nombre))) : 'Nadie'}</p></div>`; };
+  return { guia: yo?.cap ? (mio.gano ? `Engañaste a ${mio.gano / (v.contra ? 2 : 1)}. Ganas <b>${mio.gano}</b>.` : 'Nadie cayó. Esta vez no ganas puntos.') : mio?.va != null ? (mio.bien ? '¡Le atinaste! Ganas <b>1</b>.' : `<b>${nom}</b> te engañó.`) : v.contra ? `<b>${nom}</b> mentía.` : `<b>${nom}</b> decía la verdad.`, cuerpo: cab + seFue(v) + `<div class="revelado ${v.contra ? 'ilegal' : 'legal'}"><i>${v.contra ? ARTE.foto('a0') : ARTE.caja}</i><div><h2>${v.contra ? '¡Contrabando!' : 'Carga legal'}</h2><p>${v.contra ? `${nom} escondía ${v.ilegal}.` : `De verdad eran ${v.legal}.`.replace('eran un ', 'era un ').replace('eran agua', 'era agua').replace('eran pan', 'era pan').replace('eran champú', 'era champú')}</p></div></div><div class="votos">${col('La dejaron pasar', false)}${col('La revisaron', true)}</div>` + m };
+};
+/* ---------- Apagón ---------- */
+V.apagon = (v, tv, fase) => {
+  const yo = v.yo, solo = v.js.length == 1; if (fase == 'fin') return finales(v, `Hiciste ${v.js[0].pts} puntos`);
+  const cab = `<p class="mias">Apagón <b>${v.ronda}</b>${v.de ? ` de ${v.de}` : ''}${yo && v.vidas ? escudos(yo.vidas) : ''}</p>`, m = solo ? '' : marcador(v.js, yo?.id, j => (v.vidas && j.vivo ? escudos(j.vidas) : '') + (fase == 'cierre' && j.gano ? `<em>+${j.gano}</em>` : fase == 'busca' && j.listo ? '<em>listo</em>' : ''));
+  const toca = fase == 'busca' && yo?.vivo && yo.va == null && L.ya == null && !tv; if (fase == 'busca') L.t0 ??= performance.now();
+  const cosa = (c, i) => { const s = v.sol?.includes(i), cl = `cosa ${fase == 'cierre' ? s ? 'bien' : yo?.va === i ? 'mal' : 'no' : (yo?.va ?? L.ya) === i && fase == 'busca' ? 'sel' : ''}`, d = `<i>${ARTE.cosas[c]}</i>${s && !v.cruce ? `<small><span>antes</span>${ARTE.cosas[v.antes[i]]}</small>` : ''}`; return toca ? `<button class="${cl}" aria-label="Cosa ${i + 1}" data-a='{"l":"cosa","i":${i}}'>${d}</button>` : `<div class="${cl}">${d}</div>`; };
+  const sala = `<div class="cuarto n${v.n} ${fase}">${v.cosas ? v.cosas.map(cosa).join('') : [...Array(v.n)].map(() => '<div class="cosa"></div>').join('')}${fase == 'oscuro' ? '<b>Se fue la luz…</b>' : ''}</div>`;
+  const guia = fase == 'mira' ? (yo && !yo.vivo ? 'Quedaste fuera. Puedes seguir mirando.' : 'Memoriza las cosas y su lugar.') : fase == 'oscuro' ? 'No te muevas…' : fase == 'busca' ? (!yo || tv ? 'Algo cambió. Tóquenlo en su celular.' : !yo.vivo ? 'Quedaste fuera. Puedes buscarlo con la vista.' : toca ? 'Algo cambió. ¡Tócalo!' : 'Listo. Falta que terminen los demás.') : (yo?.gano ? `¡Lo encontraste! Ganas <b>${yo.gano}</b>. ` : yo?.vivo || yo?.va != null ? 'No era esa. ' : '') + (v.cruce ? 'Estas dos cambiaron de lugar.' : 'Esto fue lo que cambió.');
+  return { guia, cuerpo: tv ? `<div class="dos">${sala}<div>${cab}${seFue(fase == 'cierre' ? v : {})}${m}</div></div>` : cab + seFue(fase == 'cierre' ? v : {}) + sala + m };
 };

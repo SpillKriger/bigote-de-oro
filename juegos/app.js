@@ -1,12 +1,13 @@
 /* Entrada, salas y repaso de cada partida. La casa es el aparato que abrió la sala: guarda el juego y reparte vistas. */
 const $ = q => document.querySelector(q), lee = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, guarda = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const YO = lee('sk-id') || 'g' + Math.random().toString(36).slice(2, 11); guarda('sk-id', YO);
-const PISTA = { cepa: 'infil', veinte: 'precio', fauna: 'tesoro', panal: 'verdad', aterriza: 'tesoro', eco: null, turbo: 'gamer', boveda: 'tension' };
+const PISTA = { cepa: 'infil', veinte: 'precio', fauna: 'tesoro', panal: 'verdad', aterriza: 'tesoro', eco: null, turbo: 'gamer', boveda: 'tension', medio: 'verdad', mina: 'tesoro', aduana: 'infil', apagon: 'precio' };
+const NUEVO = ['medio', 'mina', 'aduana', 'apagon'];
 const SECCION = [
-  { n: 'Toda la familia', s: 'De 10 años a los abuelitos. Fáciles de entender y para jugar juntos.', j: ['aterriza', 'eco', 'panal', 'fauna'] },
-  { n: 'Jóvenes', s: 'De 12 a 18 años. Reflejos, memoria y velocidad.', j: ['turbo', 'eco', 'panal', 'cepa'] },
-  { n: 'Adultos', s: 'Acertijos, apuestas y engaños para jugar en serio.', j: ['boveda', 'cepa', 'veinte', 'fauna', 'panal'] }];
-const ALARMA = ['papel', 'charla', 'secreto', 'apuesta', 'formula', 'quita', 'trio', 'puja', 'coloca', 'busca', 'responde', 'elige', 'repite', 'problema']; // fases en las que se acaba el tiempo de alguien
+  { n: 'Toda la familia', s: 'De 10 años a los abuelitos. Fáciles de entender y para jugar juntos.', j: ['medio', 'mina', 'aduana', 'apagon', 'aterriza', 'eco', 'panal', 'fauna'] },
+  { n: 'Jóvenes', s: 'De 12 a 18 años. Reflejos, memoria y velocidad.', j: ['apagon', 'mina', 'aduana', 'turbo', 'eco', 'panal', 'cepa'] },
+  { n: 'Adultos', s: 'Acertijos, apuestas y engaños para jugar en serio.', j: ['aduana', 'medio', 'mina', 'boveda', 'cepa', 'veinte', 'fauna', 'panal'] }];
+const ALARMA = ['papel', 'charla', 'secreto', 'apuesta', 'formula', 'quita', 'trio', 'puja', 'coloca', 'busca', 'responde', 'elige', 'repite', 'problema', 'cava', 'carga', 'pregunta']; // fases en las que se acaba el tiempo de alguien
 const solito = k => JUEGOS[k].maquinas || JUEGOS[k].min == 1;
 const BOTS = ['Robo Tito', 'Robo Lupe', 'Robo Beto', 'Robo Nina', 'Robo Paco'];
 let S = { p: 'inicio', nivel: 0, juego: 'aterriza', nombre: lee('sk-nombre') || '', cod: '' }, casa = null, red = null, V0 = null, fin = 0, conecta = false, visto = 0, cola = [], capa = null, hist = '';
@@ -30,7 +31,7 @@ function recibeCasa(m) {
     const n = String(m.nombre || '').trim().slice(0, 12) || 'Jugador';
     // si alguien perdió su lugar (otro navegador, otro celular), lo recupera con el mismo nombre
     g = casa.gente.find(x => !x.bot && x.id != YO && x.nombre.toLowerCase() == n.toLowerCase() && !vivo(x));
-    if (g) { casa.st?.js.forEach(j => { if (j.id == g.id) j.id = m.id; }); const s = casa.st; if (s) for (const k of ['quien']) if (s[k] == g.id) s[k] = m.id; g.id = m.id; }
+    if (g) { casa.st?.js.forEach(j => { if (j.id == g.id) j.id = m.id; }); const s = casa.st; if (s) { if (s.quien == g.id) s.quien = m.id; if (s.cola) s.cola = s.cola.map(x => x == g.id ? m.id : x); } g.id = m.id; }
     else { if (casa.gente.length >= 16) return; let nn = n, k = 2; while (casa.gente.some(x => x.nombre.toLowerCase() == nn.toLowerCase())) nn = n.slice(0, 10) + ' ' + k++; casa.gente.push(g = { id: m.id, nombre: nn, oro: 0, seq: 0 }); SON.fx('abre'); }
   }
   if (!g) return; const antes = vivo(g); g.visto = Date.now();
@@ -139,6 +140,7 @@ const LOC = {
   celda(a) { L.c ??= []; L.c = L.c.includes(a.i) ? L.c.filter(x => x != a.i) : [...L.c, a.i]; if (L.c.length == V0.v.n) { manda({ t: 'resp', c: L.c }); } },
   pad(a) { const v = V0.v; if (L.e.length >= v.largo) return; L.e = [...L.e, a.v]; if (casa) SON.nota(a.v); navigator.vibrate?.(25); if (L.e.length == v.largo) manda({ t: 'eco', v: L.e }); },
   reflejo(a) { if (L.ya != null) return; L.ya = a.i; manda({ t: 'toca', i: a.i, ms: Math.round(performance.now() - L.t0) }); },
+  cosa(a) { if (L.ya != null) return; L.ya = a.i; manda({ t: 'cosa', i: a.i, ms: Math.round(performance.now() - L.t0) }); }, elegir(a) { L.va = a.v; },
   digito(a) { const n = V0.v.q.num || 4; L.clave = a.v < 0 ? (L.clave || '').slice(0, -1) : ((L.clave || '') + a.v).slice(0, n); }, opta(a) { L.clave = a.v; }, abrir() { manda({ t: 'abre', v: L.clave }); delete L.clave; },
   copia() { navigator.clipboard?.writeText(enlace()).then(() => { S.copiado = true; pinta(); }).catch(() => {}); }
 };
@@ -148,10 +150,10 @@ const enlace = () => location.origin + location.pathname + '?sala=' + V0.sala.co
 /* ================= Pantallas ================= */
 const marca = `<span class="marca-sk"><i>${ARTE.casco}</i><span>Los juegos de <b>SpillKriger</b></span></span>`;
 const cuantos = k => { const J = JUEGOS[k]; return `${J.min == J.max ? J.min : J.min + ' a ' + J.max} personas`; };
-const losa = (k, a, on) => bt(`<i>${ARTE.j[k]}</i><h2>${JUEGOS[k].nombre}</h2><p>${INFO[k].lema}</p><small>${cuantos(k)}</small>`, a, `losa j-${k} ${on ? 'on' : ''}`);
+const losa = (k, a, on) => bt(`${NUEVO.includes(k) ? '<em class="nuevo">Nuevo</em>' : ''}<i>${ARTE.j[k]}</i><h2>${JUEGOS[k].nombre}</h2><p>${INFO[k].lema}</p><small>${cuantos(k)}</small>`, a, `losa j-${k} ${on ? 'on' : ''}`);
 const reglas = (k, n = 2, el) => { const I = INFO[k], r = typeof I.reglas == 'function' ? I.reglas(n) : I.reglas, ul = (t, l, c) => `<div class="puede ${c}"><h3>${t}</h3><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></div>`; return `<div class="reglas j-${k}"><header><i>${ARTE.j[k]}</i><h2>${JUEGOS[k].nombre}</h2></header><ol>${r.map(x => `<li>${x}</li>`).join('')}</ol>${I.elim && el !== 0 ? `<p class="aviso">${I.elim}</p>` : ''}${I.sin && !el ? `<p class="aviso">${I.sin}</p>` : ''}${ul('Se puede', I.si, 'si')}${ul('No se puede', I.no, 'no')}${k == 'cepa' ? `<h3>Los papeles</h3><ul class="reparto">${Object.entries(JUEGOS.cepa.ROLES).map(([r, o]) => `<li><i>${ARTE.rol[r]}</i><b>${o.n}</b><span>${{ sab: 'Se conocen entre sí. Eligen a quién contagiar primero y tienen un dardo y un antídoto por persona.', lab: 'Cada ronda toma una muestra. Dos muestras de la persona inmune hacen la cura.', pol: 'Desde la ronda 2 puede arrestar. Tiene dos arrestos por cada persona de Sabotaje.', per: 'Cada ronda averigua el papel de alguien. La persona inmune le aparece como Civil.', coy: 'Gana puntos si queda fuera: 3 en las rondas 1 y 2, 2 en las rondas 3 y 4, y 1 después.', civ: 'No tiene poderes. Señala sospechosos: atinarle en la última ronda da un punto extra.' }[r]}</span></li>`).join('')}</ul>` : ''}</div>`; };
 const P = {
-  inicio: () => `<section class="inicio"><h1>${marca}</h1><nav><h2>¿Quiénes van a jugar?</h2>${SECCION.map((s, n) => bt(`<span class="orbitas">${s.j.slice(0, 3).map(k => `<i>${ARTE.j[k]}</i>`).join('')}</span><span><b>${s.n}</b><small>${s.s}</small></span>`, { l: 'va', p: 'seccion', n }, 'sistema')).join('')}${bt('Tengo un código', { l: 'va', p: 'pide', sig: 'entra' }, 'suave')}</nav></section>`,
+  inicio: () => `<section class="inicio"><h1>${marca}</h1><nav><h2>¿Quiénes van a jugar?</h2>${SECCION.map((s, n) => bt(`<span class="orbitas">${[s.j[0], s.j[1], s.j[s.j.length - 2]].map(k => `<i>${ARTE.j[k]}</i>`).join('')}</span><span><b>${s.n}</b><small>${s.s}</small></span>`, { l: 'va', p: 'seccion', n }, 'sistema')).join('')}${bt('Tengo un código', { l: 'va', p: 'pide', sig: 'entra' }, 'suave')}</nav></section>`,
   seccion: () => `<section class="paso ancha"><header>${bt('Volver', { l: 'va', p: 'inicio' }, 'suave chico')}<h2>${SECCION[S.nivel].n}</h2></header><p class="lee">${SECCION[S.nivel].s} Toca un planeta.</p><div class="losas">${SECCION[S.nivel].j.map(k => losa(k, { l: 'va', p: 'ficha', k })).join('')}</div></section>`,
   ficha: () => { const k = S.juego, I = INFO[k]; return `<section class="paso ficha j-${k}"><header>${bt('Volver', { l: 'va', p: 'seccion' }, 'suave chico')}</header><i class="mundote">${ARTE.j[k]}</i><h2>${JUEGOS[k].nombre}</h2><p class="lee">${I.lema}. ${cuantos(k)}, ${I.dura}.</p>${bt('Jugar en grupo', { l: 'va', p: 'grupo' }, 'grande')}${solito(k) ? bt(JUEGOS[k].maquinas ? 'Jugar contra la máquina' : 'Jugar sin compañía', { l: 'solo' }, 'suave') : nota(`Necesita al menos ${JUEGOS[k].min} personas.`)}<div class="fila">${bt('Ver el video', { l: 'video' }, 'suave')}${bt('Leer las reglas', { l: 'capa', v: 'reglas', r: k }, 'suave')}</div></section>`; },
   video: () => tutorial(S.vid.k, bt('Volver al juego', { l: 'va', p: 'ficha' }, 'suave')),
