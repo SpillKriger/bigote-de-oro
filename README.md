@@ -15,3 +15,7 @@ Ojo: el código contiene las respuestas.
 # Isla viva
 
 Compañera no oficial para jugar Catan en la mesa, de 3 a 8 personas, con un celular por jugador. Se abre en https://spillkriger.github.io/bigote-de-oro/isla-viva/
+
+# Cuenta regresiva de fin de año
+
+Cuenta en tiempo real a la medianoche de Cancún, con música, fuegos artificiales y reflexión. Se abre en https://spillkriger.github.io/bigote-de-oro/fin-de-ano/
