@@ -18,4 +18,4 @@ Compañera no oficial para jugar Catan en la mesa, de 3 a 8 personas, con un cel
 
 # Cuenta regresiva de fin de año
 
-Cuenta en tiempo real a la medianoche de Cancún, con música, fuegos artificiales y reflexión. Se abre en https://spillkriger.github.io/bigote-de-oro/fin-de-ano/
+Cuenta en tiempo real a la medianoche de Cancún, con espectáculo de drones, fuegos artificiales, música, reflexión y enlace a la transmisión oficial de Times Square. Se abre en https://spillkriger.github.io/bigote-de-oro/fin-de-ano/
