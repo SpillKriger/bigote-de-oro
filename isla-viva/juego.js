@@ -104,7 +104,7 @@ const A={
  sonido:()=>{const n=(SON.nivel()+1)%3;SON.nivel(n);local.set('sonido',n);if(S.vista=='juego')A.menu();else pinta()},
  verTele:()=>abre(`<h2>Ver la partida en la tele</h2><p>Abre este mismo enlace en el navegador de la tele, con tu misma cuenta de Claude, y agrégale <b>#tele</b> al final. Muestra el mapa, los dados y los puntos en grande, y nunca enseña los secretos.</p><p>También puedes duplicar la pantalla del iPad.</p><div class="lista"><button data-a="esTele">Usar este aparato como pantalla</button></div>`),
  esTele:()=>{hoja.close();location.hash='tele'},noTele:()=>{location.hash='inicio';if(RT)location.reload()},
- sala:()=>{hoja.open&&hoja.close();abreSala();abre(hojaSala(),'larga')},cierraSala:()=>{hoja.close();dejaSala()},entrar:()=>{location.hash='entrar'},
+ sala:()=>{abreSala();abre(hojaSala(),'larga')},cierraSala:()=>{hoja.close();dejaSala()},entrar:()=>{location.hash='entrar'},
  acabar:()=>abre(`<h2>¿Quién ganó?</h2><p>Sumen antes sus cartas de punto ocultas.</p><div class="lista">${S.jug.map((j,i)=>`<button data-a="gana" data-v="${i}">${ficha(j.c)}${esc(j.n)}, con ${total(S,i)}</button>`).join('')}<button data-a="nueva">Salir sin ganador</button></div>`),
  nueva:()=>{hoja.open&&hoja.close();act(s=>{const o=nuevo(),c={};for(const k of['nav','modos','dados','dura','reloj','meta','rev'])c[k]=s[k];const j=s.jug.map(j=>({n:j.n,c:j.c,id:j.id}));for(const k in s)delete s[k];Object.assign(s,o,c,{jug:j,vista:'modos'})});scrollTo(0,0)},
  sigue:()=>sigueEscena()
