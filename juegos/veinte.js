@@ -139,6 +139,7 @@ JUEGOS.veinte = {
       yo: id
     };
   },
+  corta(st) { st.js.forEach(j => { j.pts = j.fichas - j.prest * 10 + (st.fase == 'muestra' ? 0 : j.puso || 0); }); puestos(st); }, // lo apostado en la mano abierta se regresa
   puntos: porPuesto
 };
 })();

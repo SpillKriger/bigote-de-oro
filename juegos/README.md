@@ -8,6 +8,8 @@ Doce juegos galácticos para jugar en grupo desde el celular, con o sin tele. So
 
 El aparato que abre la sala guarda la partida y le manda a cada celular solo lo que esa persona puede ver, cifrado con el código de la sala.
 
+Los juegos suman a un marcador general: 10, 7, 5 y 3 puntos por lugar, y 1 a los demás. Quien modera (también desde su celular, y puede jugar) ajusta puntos, los oculta, prepara el siguiente juego, guarda un premio secreto y revela al ganador.
+
 | Archivo | Qué hace |
 | --- | --- |
 | `base.js` | Piezas comunes, eliminación y puestos |

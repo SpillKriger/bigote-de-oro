@@ -59,6 +59,7 @@ JUEGOS.fauna = {
       yo: yo && { id, cred: yo.cred, trio: yo.trio, cond: yo.cond, puja: yo.puja, listo: !!yo.listo, va: nota(st.t, yo) }
     };
   },
+  corta(st) { st.js.forEach(j => Object.assign(j, nota(st.t, j))); },
   puntos: st => st.js.map(j => ({ id: j.id, p: j.pts + j.cred / 1000 }))
 };
 })();
