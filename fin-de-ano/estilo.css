@@ -14,13 +14,13 @@ html,body{height:100%;overflow:hidden;background:var(--negro);color:var(--claro)
 [data-fase=refl] #sol .disco{opacity:.8;transform:translateY(-70px)}
 [data-fase=refl] #sol.alba path{opacity:.34;transition-duration:7s}
 main section{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 1.2s;text-align:center}
-[data-fase=espera] #cuenta,[data-fase=minuto] #cuenta,[data-fase=diez] #diez,[data-fase=feliz] #feliz,[data-fase=campanas] #campanas,[data-fase=refl] #refl{opacity:1;visibility:visible}
+[data-fase=espera] #cuenta,[data-fase=minuto] #cuenta,[data-fase=diez] #diez,[data-fase=feliz] #feliz,[data-fase=refl] #refl{opacity:1;visibility:visible}
 [data-fase=diez] #cuenta,[data-fase=diez] #diez,[data-fase=feliz] #diez,[data-fase=feliz] #feliz{transition-duration:.18s}
 #cuenta{padding-top:calc(var(--u)*7)}
 .sobre{font-size:calc(var(--u)*3);font-weight:500;letter-spacing:.02em;color:var(--claro)}
 .bajo{font-size:calc(var(--u)*2.1);font-weight:500;color:#dcc592;font-variant-numeric:lining-nums tabular-nums}
 #reloj{display:flex;gap:calc(var(--u)*4.4);margin:calc(var(--u)*2.2) 0 calc(var(--u)*2)}
-.g b,#num,#anio,#toque{font-family:Cifras,Didot,serif;font-weight:400;font-variant-numeric:lining-nums tabular-nums;background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.05}
+.g b,#num,#anio{font-family:Cifras,Didot,serif;font-weight:400;font-variant-numeric:lining-nums tabular-nums;background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.05}
 .g b{display:block;font-size:calc(var(--u)*15);min-width:1.26em}
 .g i{display:block;font-size:calc(var(--u)*1.9);font-weight:500;color:#dcc592;margin-top:calc(var(--u)*.2)}
 #gd[hidden]{display:none}#gd b{min-width:.7em}
@@ -31,8 +31,6 @@ main section{position:fixed;inset:0;display:flex;flex-direction:column;align-ite
 #feliz{padding-top:12vh}#feliz .sobre{font-size:calc(var(--u)*6);font-style:italic}
 #anio{font-size:calc(var(--u)*31);line-height:1.08}
 [data-fase=feliz] #anio{animation:late 1.6s cubic-bezier(.12,.8,.3,1) both}
-#campanas{padding-top:13vh}#campanas .sobre{font-size:calc(var(--u)*4.4);font-style:italic}
-#toque{font-size:calc(var(--u)*24);line-height:1.15;min-height:1.15em}
 #refl{justify-content:center;padding:0 9vw 14vh}
 #frase{font-size:calc(var(--u)*5);line-height:1.22;font-weight:500;max-width:19em;text-wrap:balance;opacity:0;transition:opacity 1.5s;white-space:pre-line}
 #frase.v{font-style:italic;font-size:calc(var(--u)*5.8);color:#ffe9b0}
@@ -51,7 +49,7 @@ dialog{margin:auto;max-width:min(720px,92vw);max-height:88vh;overflow:auto;backg
 dialog::backdrop{background:rgba(0,0,0,.7)}dialog h2{font-weight:600;margin-bottom:12px}dialog p{margin-bottom:12px}
 #despierta{position:fixed;right:0;bottom:0;width:4px;height:4px;opacity:.02;pointer-events:none}
 body.quieto{cursor:none}
-@media (max-aspect-ratio:1/1){:root{--u:1.75vw}#reloj{gap:3vw}.g b{font-size:23vw;min-width:1.2em}#reloj.dias .g b{font-size:18vw}#cuenta{padding-top:15vh}.sobre{font-size:5.4vw}.bajo{font-size:4.2vw}.g i{font-size:3.6vw}#feliz .sobre{font-size:10vw}#anio{font-size:42vw}#campanas .sobre{font-size:7vw;padding:0 8vw}#frase{font-size:7vw}#frase.v{font-size:8vw}#cita{font-size:5vw}#num{font-size:80vw}}
+@media (max-aspect-ratio:1/1){:root{--u:1.75vw}#reloj{gap:3vw}.g b{font-size:23vw;min-width:1.2em}#reloj.dias .g b{font-size:18vw}#cuenta{padding-top:15vh}.sobre{font-size:5.4vw}.bajo{font-size:4.2vw}.g i{font-size:3.6vw}#feliz .sobre{font-size:10vw}#anio{font-size:42vw}#frase{font-size:7vw}#frase.v{font-size:8vw}#cita{font-size:5vw}#num{font-size:80vw}}
 @media (prefers-reduced-motion:reduce){#num.t,[data-fase=feliz] #anio{animation:none}}
 .sobre,#frase,#cita{font-variant-numeric:lining-nums}
 /* oscurece los rayos detrás de las letras pequeñas */
