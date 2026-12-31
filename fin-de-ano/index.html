@@ -2,10 +2,11 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cuenta regresiva de fin de año</title><meta name="theme-color" content="#080604">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23080604'/><path d='M4 24h24M16 24V6M16 24 7 9M16 24l9-15M16 24 4 16M16 24l12-8' stroke='%23d9b466' stroke-width='1.6'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=3"></head>
+<link rel="stylesheet" href="estilo.css?v=4"></head>
 <body data-fase="espera">
 <div id="fondo"></div>
 <video id="show" muted playsinline preload="auto" aria-hidden="true"></video>
+<img id="rotulo" src="rotulo.webp" alt="Feliz Año Nuevo 2027">
 <div id="marco"></div>
 <main>
  <section id="cuenta"><p class="sobre" id="fecha"></p>
@@ -13,9 +14,9 @@
   <p class="bajo" id="local"></p></section>
  <section id="diez"><b id="num"></b></section>
  <section id="feliz"><p class="sobre">Feliz Año Nuevo</p><b id="anio">2027</b></section>
- <section id="refl"><p id="frase"></p><footer id="cita"></footer></section>
+ <section id="refl"><div id="frase"><p>Gracias por ser parte de nuestro 2026.</p><p>Confiamos en que Dios tiene cosas aún mejores para este 2027.</p><p class="fel">¡Feliz Año Nuevo!</p><p>Dios los bendiga.</p><p class="firma">Atentamente,<br><b>Alice y Silo</b></p></div></section>
 </main>
-<div id="panel"><p id="aviso"></p><div class="fila"><button id="bson" autofocus>Activar sonido</button><button id="bens">Ver ensayo</button><button id="bny">Nueva York en vivo</button><button id="brefl" hidden>Pasar a la reflexión</button><button id="bzona"></button><button id="bcred">Créditos</button></div><p id="estado"></p></div>
-<dialog id="cred"><h2>Créditos</h2><p>Subida a la medianoche: «Titan», de Scott Buckley (scottbuckley.com.au).</p><p>Entrada del año nuevo: «The Success»; espera: «One Love» y «The Epic Hero», de Keys of Moon (soundcloud.com/keysofmoon).</p><p>Estas piezas tienen licencia Creative Commons Atribución 4.0 («One Love», CC BY-SA 4.0). Se recortaron y mezclaron para esta página.</p><p>Reflexión: «Auld Lang Syne», banda de los Marines de Estados Unidos, dominio público.</p><p>Público: grabación de Nicholas A. Judy (CC0). Fuegos artificiales: MrAuralization (CC BY, freesound.org), Stephan y j1987 (dominio público). Voz: ElevenLabs.</p><p>Transmisión en vivo: Times Square Alliance y Countdown Entertainment, balldropshere.com.</p><p>La ciudad, los drones y los fuegos del video son animación original.</p><p>Salmo 90:12, Reina-Valera 1909, con ortografía actual. Letras: Bodoni Moda y Cormorant (OFL).</p><button id="bcierra">Cerrar</button></dialog>
+<div id="panel"><p id="aviso"></p><div class="fila"><button id="bson" autofocus>Activar sonido</button><button id="bmodo" hidden>Ver nuestra frase</button><button id="bens">Ver ensayo</button><button id="bny">Nueva York en vivo</button><button id="brefl" hidden>Pasar a nuestra frase</button><button id="bzona"></button><button id="bcred">Créditos</button></div><p id="estado"></p></div>
+<dialog id="cred"><h2>Créditos</h2><p>Subida a la medianoche: «Titan», de Scott Buckley (scottbuckley.com.au).</p><p>Entrada del año nuevo: «The Success»; espera: «One Love» y «The Epic Hero», de Keys of Moon (soundcloud.com/keysofmoon).</p><p>Estas piezas tienen licencia Creative Commons Atribución 4.0 («One Love», CC BY-SA 4.0). Se recortaron y mezclaron para esta página.</p><p>Frase final: «Auld Lang Syne», banda de los Marines de Estados Unidos, dominio público.</p><p>Público: grabación de Nicholas A. Judy (CC0). Fuegos artificiales: MrAuralization (CC BY, freesound.org), Stephan y j1987 (dominio público). Voz: ElevenLabs.</p><p>Transmisión en vivo: Times Square Alliance y Countdown Entertainment, balldropshere.com.</p><p>Las ciudades, los drones y los fuegos del video son animación original.</p><p>Letras: Bodoni Moda y Cormorant (OFL).</p><button id="bcierra">Cerrar</button></dialog>
 <video id="despierta" src="despierta.mp4" muted loop playsinline preload="auto" aria-hidden="true"></video>
-<script src="cuenta.js?v=3"></script></body></html>
+<script src="cuenta.js?v=4"></script></body></html>

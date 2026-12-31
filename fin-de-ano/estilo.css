@@ -22,10 +22,6 @@ main section{position:fixed;inset:0;display:flex;flex-direction:column;align-ite
 #feliz{padding-top:12vh}#feliz .sobre{font-size:calc(var(--u)*6);font-style:italic}
 #anio{font-size:calc(var(--u)*31);line-height:1.08}
 [data-fase=feliz] #anio{animation:late 1.6s cubic-bezier(.12,.8,.3,1) both}
-#refl{justify-content:center;padding:0 9vw 14vh}
-#frase{font-size:calc(var(--u)*5);line-height:1.22;font-weight:500;max-width:19em;text-wrap:balance;opacity:0;transition:opacity 1.5s;white-space:pre-line}
-#frase.v{font-style:italic;font-size:calc(var(--u)*5.8);color:#ffe9b0}
-#cita{font-size:calc(var(--u)*2.8);font-weight:500;color:var(--oro);margin-top:1em;min-height:1.3em;opacity:0;transition:opacity 1.5s}
 .ver{opacity:1!important}
 #panel{position:fixed;left:0;right:0;bottom:0;padding:5vh 4vw 3.4vh;text-align:center;background:linear-gradient(transparent,rgba(8,6,4,.9) 45%);transition:opacity .8s}
 #panel.fuera{opacity:0;pointer-events:none}
@@ -40,9 +36,9 @@ dialog{margin:auto;max-width:min(720px,92vw);max-height:88vh;overflow:auto;backg
 dialog::backdrop{background:rgba(0,0,0,.7)}dialog h2{font-weight:600;margin-bottom:12px}dialog p{margin-bottom:12px}
 #despierta{position:fixed;right:0;bottom:0;width:4px;height:4px;opacity:.02;pointer-events:none}
 body.quieto{cursor:none}
-@media (max-aspect-ratio:1/1){:root{--u:1.75vw}#reloj{gap:3vw}.g b{font-size:23vw;min-width:1.2em}#reloj.dias .g b{font-size:18vw}#cuenta{padding-top:15vh}.sobre{font-size:5.4vw}.bajo{font-size:4.2vw}.g i{font-size:3.6vw}#feliz .sobre{font-size:10vw}#anio{font-size:42vw}#frase{font-size:7vw}#frase.v{font-size:8vw}#cita{font-size:5vw}#num{font-size:80vw}}
+@media (max-aspect-ratio:1/1){:root{--u:1.75vw}#reloj{gap:3vw}.g b{font-size:23vw;min-width:1.2em}#reloj.dias .g b{font-size:18vw}#cuenta{padding-top:15vh}.sobre{font-size:5.4vw}.bajo{font-size:4.2vw}.g i{font-size:3.6vw}#feliz .sobre{font-size:10vw}#anio{font-size:42vw}#num{font-size:80vw}}
 @media (prefers-reduced-motion:reduce){#num.t,[data-fase=feliz] #anio{animation:none}}
-.sobre,#frase,#cita{font-variant-numeric:lining-nums}
+.sobre,#frase{font-variant-numeric:lining-nums}
 
 #fondo,#show{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #fondo{background:var(--negro) url(fondo.jpg) center/cover no-repeat;transition:opacity 2.5s}
@@ -63,3 +59,16 @@ body.quieto{cursor:none}
 .ny #reloj{margin:0;gap:calc(var(--u)*2.4)}.ny .g b{font-size:calc(var(--u)*4.6)}
 .ny #panel{background:none;padding:0 3vw 1vh}.ny #aviso{font-size:max(15px,calc(var(--u)*1.4));margin-bottom:.5em}.ny #estado{display:none}
 @media (max-aspect-ratio:1/1){#show{object-fit:contain}[data-fase=minuto] #fondo,[data-fase=diez] #fondo,[data-fase=feliz] #fondo{opacity:0}[data-fase=minuto] #cuenta{justify-content:center;padding-top:80vw}[data-fase=minuto] .g b{font-size:26vw}.ny #cuenta{justify-content:flex-start;padding-top:62vw}.ny .g b{font-size:14vw}}
+
+/* final: nuestra frase o el 2027, siempre sobre el video de las ciudades */
+#rotulo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s;pointer-events:none}
+[data-ver=mundo] #rotulo{opacity:1}.ny #rotulo{opacity:0}
+#refl{justify-content:center;padding:0 6vw;padding-bottom:3vh;background:linear-gradient(rgba(6,4,2,.66) 84%,#080604 90%)}
+[data-ver=mundo] #refl{opacity:0;visibility:hidden}
+#frase{font-weight:600;text-shadow:0 0 .5em #080604,0 0 .2em #080604}
+#frase p{font-size:calc(var(--u)*4.3);line-height:1.2;max-width:21em;margin:0 auto calc(var(--u)*1.7);text-wrap:balance;opacity:0;transition:opacity .4s}
+#frase .fel{font-size:calc(var(--u)*8.4);font-style:italic;color:#ffe3a0;line-height:1.1}
+#frase .firma{font-size:calc(var(--u)*3);margin:calc(var(--u)*2.6) auto 0;color:#ecd6a4}#frase .firma b{font-size:1.85em;font-style:italic;font-weight:600;color:#ffe9b8}
+[data-ver=frase] #frase p{opacity:1;transition:opacity 1.6s .4s}
+[data-ver=frase] #frase p:nth-child(2){transition-delay:2s}[data-ver=frase] #frase p:nth-child(3){transition-delay:4.5s}[data-ver=frase] #frase p:nth-child(4){transition-delay:6s}[data-ver=frase] #frase p:nth-child(5){transition-delay:7.5s}
+@media (max-aspect-ratio:1/1){#rotulo{object-fit:contain}[data-fase=refl] #fondo{opacity:0}#refl{background:rgba(6,4,2,.84)}#frase p{font-size:6.6vw}#frase .fel{font-size:11.5vw}#frase .firma{font-size:5vw}}
