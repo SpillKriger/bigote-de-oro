@@ -98,6 +98,25 @@ function gala(v) {
   else if (v == -1) casa.gala = null;
 }
 function vistaGala() { const p = pasosGala(), k = casa.gala.paso; return { paso: k, de: p.length, l: p.slice(0, k), hay: !!casa.premio, premio: k > p.length ? casa.premio : '' }; }
+/* A quién se espera en cada fase. Si solo faltan personas que se fueron (celular bloqueado o sin señal), el juego no las espera. */
+const ESPERA = {
+  cepa: s => s.js.filter(j => j.vivo && !j.listo),
+  veinte: s => s.fase == 'apuesta' ? [s.js[s.turno]] : s.fase == 'quita' ? s.js.filter(j => j.quita) : s.fase == 'formula' ? s.js.filter(j => j.va && !j.cerro) : s.fase == 'muestra' ? s.js.filter(j => j.vivo && !j.listo) : [],
+  fauna: s => s.fase == 'trio' ? s.js.filter(j => !j.listo) : s.fase == 'puja' ? s.js.filter(j => !j.puja) : s.fase == 'coloca' ? s.js.filter(j => j.id == s.quien) : [],
+  panal: s => s.fase == 'responde' ? s.js.filter(j => j.id == s.quien) : s.fase == 'memoriza' || s.fase == 'cierre' ? s.js.filter(j => j.vivo && !j.listo) : [],
+  boveda: s => s.fase == 'solucion' ? s.js.filter(j => !j.listo) : [],
+  aterriza: s => s.fase == 'elige' ? s.js.filter(j => j.vivo && j.va == null) : [],
+  mina: s => s.fase == 'cava' ? s.js.filter(j => j.vivo && j.den && j.va == null) : [],
+  aduana: s => s.fase == 'carga' ? s.js.filter(j => j.id == s.quien) : s.fase == 'pregunta' ? s.js.filter(j => j.vivo && j.id != s.quien && j.va == null) : [],
+  eco: s => s.fase == 'repite' ? s.js.filter(j => j.vivo && j.r == null) : [],
+  apagon: s => s.fase == 'busca' ? s.js.filter(j => j.vivo && j.va == null) : []
+}; ESPERA.medio = ESPERA.aterriza;
+function ausentes(st, t) {
+  const esp = (ESPERA[casa.juego]?.(st) || []).filter(Boolean); if (!esp.length || st.fin - t <= 3000) return;
+  const aqui = j => { const g = casa.gente.find(g => g.id == j.id); return !g || g.bot || g.id == YO && !casa.tele || t - g.visto < 20000; };
+  if (esp.some(aqui) || !st.js.some(j => j.vivo !== false && j.id != st.quien && !esp.includes(j) && aqui(j))) return; // falta alguien presente, o nadie está esperando
+  st.fin = casa.calla = t + 3000;
+}
 let ultimo = Date.now();
 function tic() {
   const t = Date.now(), hueco = t - ultimo; ultimo = t; if (!casa) return; const st = casa.st;
@@ -105,7 +124,8 @@ function tic() {
   else if (st) {
     if (hueco > 4000 && st.fin) st.fin += hueco; // el aparato se durmió: no se pierde tiempo
     const J = JUEGOS[casa.juego];
-    if (st.fin && t >= st.fin) { if (ALARMA.includes(st.fase)) { casa.al++; SON.fx('alarma'); } J.vence(st); }
+    if (st.fin) ausentes(st, t);
+    if (st.fin && t >= st.fin) { if (ALARMA.includes(st.fase) && casa.calla != st.fin) { casa.al++; SON.fx('alarma'); } J.vence(st); }
     if (J.maquinas) for (const g of casa.gente) if (g.bot) { if (g.k != st.fase + st.fin) { g.k = st.fase + st.fin; g.t = t + 900 + Math.random() * 1800; } else if (t > g.t) { const a = J.maquina(st, g.id); g.t = t + 1500; if (a) { J.accion(st, g.id, a); break; } } }
     if (st.fase == 'fin' && !casa.oro) { casa.oro = true; anota(st); }
   }
@@ -209,7 +229,7 @@ const P = {
     const invita = s.solo ? '' : `<div class="invita">${RED.qr(enlace())}<div><p>Escaneen con la cámara del celular</p><b class="codigo">${s.codigo}</b>${tv ? `<small>${esc(location.host + location.pathname)}</small>` : bt(S.copiado ? 'Enlace copiado' : 'Copiar enlace', { l: 'copia' }, 'suave chico')}</div></div>`;
     const ops = (k, n, l, m = 0) => `<div class="ops-sala"><span>${n}</span>${l.map((t, i) => bt(t, { j: 'op', k, v: i + m }, s.op[k] == i + m ? 'on' : 'suave')).join('')}</div>`, el = J.elimina && !(s.solo && !J.maquinas), sec = SECCION[s.op.nivel], son = sec.j.filter(k => !s.solo || solito(k));
     const elige = s.manda ? `<div class="niveles">${SECCION.map((x, i) => bt(x.n, { j: 'nivel', v: i }, s.op.nivel == i ? 'on' : 'suave')).join('')}</div><div class="losas chicas">${son.map(k => losa(k, { j: 'elige', v: k }, s.elegido == k, s.jugados.includes(k))).join('')}</div><div class="ajustes">${el ? ops('elim', 'Eliminación', ['No, juegan todos', 'Sí, van saliendo']) : ''}${s.elegido == 'cepa' || el && s.op.elim && s.elegido != 'veinte' ? '' : ops('largo', 'Duración', ['Corta', 'Normal', 'Larga'])}${ops('ritmo', 'Tiempo para pensar', ['Normal', 'Doble'], 1)}${ops('video', 'Video de cómo se juega', ['No', 'Sí'])}${J.maquinas ? `<div class="ops-sala"><span>Rivales de la máquina</span>${bt('−', { j: 'bot', v: -1 }, 'red', !bots)}<b>${bots}</b>${bt('+', { j: 'bot', v: 1 }, 'red', bots >= BOTS.length)}</div>` : ''}</div>` : `<p class="lee">${s.jefe ? `<b>${esc(s.jefe)}</b> elige el juego.` : 'Se elige el juego en la pantalla.'} Ahora: <b>${J.nombre}</b>.</p>${reglas(s.elegido, s.op.nivel, el ? s.op.elim : 0)}`;
-    return marco({ titulo: s.solo ? 'Sin compañía' : 'Sala ' + s.codigo, guia: !s.manda ? 'Ya estás dentro. Lee las reglas mientras empiezan.' : falta > 0 ? `Falta${falta > 1 ? 'n' : ''} ${falta} para ${J.nombre}.` : 'Todo listo. Elige un juego y empieza.', cuerpo: `<div class="lobby">${invita || ''}<div>${s.solo ? '' : `<h3>En la sala: ${s.gente.length}</h3>${gente}`}${s.solo ? '' : estado(s)}${tv && s.jefe && !s.modera ? nota(`${esc(s.jefe)} también puede elegir desde su celular.`) : ''}</div><div class="eleccion">${elige}</div></div>`, pie: s.manda ? `${bt('Empezar ' + J.nombre, { j: 'empieza' }, 'grande', falta > 0)}` : '' }, 'sala', tv);
+    return marco({ titulo: s.solo ? 'Sin compañía' : 'Sala ' + s.codigo, guia: !s.manda ? 'Ya estás dentro. Lee las reglas mientras empiezan.' : falta > 0 ? `Falta${falta > 1 ? 'n' : ''} ${falta} para ${J.nombre}.` : 'Todo listo. Elige un juego y empieza.', cuerpo: `<div class="lobby">${invita || ''}<div>${s.solo ? '' : `<h3>En la sala: ${s.gente.length}</h3>${gente}`}${s.solo ? '' : estado(s)}</div><div class="eleccion">${tv && s.jefe ? `<div class="elegido j-${s.elegido}"><i>${ARTE.j[s.elegido]}</i><div><small>Juego elegido</small><h2>${J.nombre}</h2><p>${INFO[s.elegido].lema}. ${cuantos(s.elegido)}.</p><p class="nota"><b>${esc(s.jefe)}</b> elige el juego y lo empieza desde su celular.</p></div></div>` : elige}</div></div>`, pie: s.manda ? `${bt('Empezar ' + J.nombre, { j: 'empieza' }, 'grande', falta > 0)}` : '' }, 'sala', tv);
   }
 };
 const estado = s => `${s.modera ? nota(s.mod ? 'Tú moderas esta sala.' : `Modera <b>${esc(s.modera)}</b>.`) : !casa?.tele ? bt('Yo modero esta sala', { j: 'modero', v: 1 }, 'suave chico modero') : nota('Quien va a moderar toca «Yo modero esta sala» en su celular.')}${S.aviso ? nota(esc(S.aviso)) : ''}${s.oculta ? nota('Los puntos están ocultos.') : ''}${s.premio ? '<p class="hay-premio">Hay un premio secreto</p>' : ''}`;
@@ -221,7 +241,7 @@ function marcadorGeneral() {
 function finalisima() {
   const s = V0.sala, g = s.gala, u = g.l.at(-1), gano = g.paso >= g.de, abre = g.premio, yo = u?.some(x => x.id == YO), lugar = { 1: 'Primer lugar', 2: 'Segundo lugar', 3: 'Tercer lugar' };
   const tv = !!casa?.tele, todos = g.l.length > 1 && gano ? general(g.l.flat().sort((a, b) => a.lugar - b.lugar), YO) : '';
-  const gran = !g.paso ? `<div class="gran"><i>${ARTE.casco}</i><h2>Llegó la final</h2><p class="lee">${rondas(s)}</p>${g.hay ? '<p class="hay-premio">Hay un premio secreto</p>' : ''}</div>` : `<div class="gran ${gano ? 'campeon' : ''}"><i>${gano ? ARTE.casco : ARTE.nave}</i><h2>${gano ? u.length > 1 ? 'Empate en primer lugar' : 'Primer lugar' : lugar[u[0].lugar] || 'Del cuarto lugar en adelante'}</h2>${u[0].lugar > 3 ? general(u, YO) : `<p class="nombre">${esc(lista(u.map(x => x.nombre)))}</p><p class="lee">${u[0].tot} ${Math.abs(u[0].tot) == 1 ? 'punto' : 'puntos'}</p>`}${abre ? `<div class="premio"><span>El premio es</span><b>${esc(abre)}</b></div>` : gano && g.hay ? '<p class="hay-premio">Falta abrir el premio secreto</p>' : ''}</div>`, cuerpo = tv && todos ? `<div class="dos">${gran}${todos}</div>` : gran + todos;
+  const gran = !g.paso ? `<div class="gran"><i>${ARTE.casco}</i><h2>Llegó la final</h2><p class="lee">${rondas(s)}</p>${g.hay ? '<p class="hay-premio">Hay un premio secreto</p>' : ''}</div>` : `<div class="gran ${gano ? 'campeon' : ''}"><i>${gano ? ARTE.casco : ARTE.nave}</i><h2>${gano ? u.length > 1 ? 'Empate en primer lugar' : 'Primer lugar' : lugar[u[0].lugar] || 'Del cuarto lugar en adelante'}</h2>${u[0].lugar > 3 ? general(u, YO) : `<p class="nombre">${esc(lista(u.map(x => x.nombre)))}</p><p class="lee">${u[0].tot} ${Math.abs(u[0].tot) == 1 ? 'punto' : 'puntos'}</p>`}${abre ? `<div class="premio"><span>El premio es</span><b>${esc(abre)}</b></div>` : gano && g.hay ? '<p class="hay-premio">Falta abrir el premio secreto</p>' : ''}</div>`, cuerpo = (gano ? confeti() : '') + (tv && todos ? `<div class="dos">${gran}${todos}</div>` : gran + todos);
   const pie = !s.manda ? '' : g.paso < g.de ? bt(g.paso == g.de - 1 ? 'Revelar al ganador' : 'Revelar el siguiente lugar', { j: 'gala', v: 1 }, 'grande') : g.hay && !abre ? bt('Abrir el premio', { j: 'gala', v: 1 }, 'grande') : bt('Volver a la sala', { j: 'gala', v: -1 }, 'grande');
   return marco({ titulo: 'La final', guia: yo ? gano ? '¡Ganaste!' : `Quedaste en ${u.find(x => x.id == YO).lugar}.º lugar.` : gano ? '¡Tenemos ganador!' : 'Se revelan los lugares, uno por uno.', cuerpo, pie }, 'sala', tv);
 }
@@ -250,7 +270,7 @@ function anima() {
 setInterval(anima, 50);
 function marco({ titulo, icono, guia, cuerpo, pie }, cl, tv) {
   const perdido = casa ? !casa.solo && !conecta : visto && Date.now() - visto > 16000;
-  return `<section class="marco ${cl} ${tv ? 'tv' : ''}"><header><button class="menu" data-a='{"l":"capa","v":"menu"}' aria-label="Opciones"><i>${icono || ARTE.casco}</i></button><h1>${titulo}</h1>${fin ? '<b id="seg"></b>' : ''}${bt('Reglas', { l: 'capa', v: 'reglas', r: V0.juego || V0.sala.elegido }, 'salir reg')}${bt('Salir', { l: 'capa', v: 'salir' }, 'salir')}</header>${fin ? '<div id="reloj"><i></i></div>' : ''}<div class="guia"><p aria-live="polite">${guia}</p>${V0.sala.mod ? bt('Moderar', { l: 'capa', v: 'moderar' }, 'moderar') : ''}</div>${perdido ? `<p class="error">${casa ? 'Sin conexión a internet. En cuanto vuelva, la sala sigue.' : 'No responde la pantalla que abrió la sala. Que la dejen encendida y a la vista.'}</p>` : ''}<div id="cuerpo">${cuerpo}</div>${pie ? `<footer>${pie}</footer>` : ''}</section>`;
+  return `<section class="marco ${cl} ${tv ? 'tv' : ''} f-${V0.fase || 'sala'}"><header><button class="menu" data-a='{"l":"capa","v":"menu"}' aria-label="Opciones"><i>${icono || ARTE.casco}</i></button><h1>${titulo}</h1>${fin ? '<b id="seg"></b>' : ''}${bt('Reglas', { l: 'capa', v: 'reglas', r: V0.juego || V0.sala.elegido }, 'salir reg')}${bt('Salir', { l: 'capa', v: 'salir' }, 'salir')}</header>${fin ? '<div id="reloj"><i></i></div>' : ''}<div class="guia"><p aria-live="polite">${guia}</p>${V0.sala.mod ? bt('Moderar', { l: 'capa', v: 'moderar' }, 'moderar') : ''}</div>${perdido ? `<p class="error">${casa ? 'Sin conexión a internet. En cuanto vuelva, la sala sigue.' : 'No responde la pantalla que abrió la sala. Que la dejen encendida y a la vista.'}</p>` : ''}<div id="cuerpo">${cuerpo}</div>${pie ? `<footer>${pie}</footer>` : ''}</section>`;
 }
 const CAPA = {
   moderar() {
@@ -277,11 +297,15 @@ const CAPA = {
   reglas: () => { const o = V0?.sala.op; return `${reglas(S.reg, o ? o.nivel : S.nivel, !o ? undefined : V0.sala.solo && !JUEGOS[S.reg].maquinas ? 0 : o.elim)}${bt(V0?.fase ? 'Volver al juego' : 'Cerrar', { l: 'capa' }, 'grande')}`; },
   menu: () => `<h2>Opciones</h2>${bt('Reglas del juego', { l: 'capa', v: 'reglas', r: V0?.juego || V0?.sala.elegido })}${casa ? bt(SON.mudo() ? 'Encender el sonido' : 'Apagar el sonido', { l: 'mudo' }, 'suave') : ''}${bt('Salir', { l: 'capa', v: 'salir' }, 'suave')}${bt('Seguir jugando', { l: 'capa' }, 'grande')}`
 };
+/* En la tele no se puede deslizar: si algo no cabe, se encoge hasta que quepa. */
+function cabe() { const c = $('.tv #cuerpo'); if (!c) return; const no = () => c.scrollHeight > c.clientHeight + 1; c.style.zoom = ''; if (!no()) return; let a = .45, b = 1; for (let i = 0; i < 6; i++) { const m = (a + b) / 2; c.style.zoom = m; if (no()) b = m; else a = m; } c.style.zoom = a; }
+addEventListener('resize', cabe); document.fonts?.ready.then(cabe);
+const confeti = () => `<div class="confeti" aria-hidden="true">${[...Array(36)].map((_, i) => `<i style="--x:${(i * 37 + 11) % 100}%;--d:${(i * 0.37 % 2.6).toFixed(2)}s;--t:${(2.6 + i * 0.13 % 1.8).toFixed(2)}s;--c:${['#ffd23f', '#ff6b35', '#2fd07a', '#6ac6ff', '#ff7ac0', '#eaf2ff'][i % 6]};--r:${i * 47 % 360}deg"></i>`).join('')}</div>`;
 let capa0 = null, dedo = false, pend = false;
 function pinta() {
   if (dedo || capa && document.activeElement?.id == 'pre') { pend = true; return; } pend = false; // nunca cambiar la pantalla debajo de un dedo: el toque se perdería
   let h = P[S.p]() + (casa && SON.on() && !SON.mudo() && !navigator.userActivation?.hasBeenActive ? bt('Toca para encender el sonido', { l: 'sonido' }, 'flota') : '') + (capa ? `<div class="capa"><div>${CAPA[capa]()}</div></div>` : '');
-  if (h != hist) { const m = $('#cuerpo')?.scrollTop, cx = $('.capa>div'), c = cx?.scrollTop, mismo = capa == capa0; capa0 = capa; hist = h; $('#app').innerHTML = h; anima(); if (m && $('#cuerpo')) $('#cuerpo').scrollTop = m; if (c && mismo && $('.capa>div')) $('.capa>div').scrollTop = c; }
+  if (h != hist) { const m = $('#cuerpo')?.scrollTop, cx = $('.capa>div'), c = cx?.scrollTop, mismo = capa == capa0; capa0 = capa; hist = h; $('#app').innerHTML = h; anima(); cabe(); if (m && $('#cuerpo')) $('#cuerpo').scrollTop = m; if (c && mismo && $('.capa>div')) $('.capa>div').scrollTop = c; }
   hora();
 }
 function hora() { if (!fin || !$('#seg')) return; const r = Math.max(0, fin - Date.now()), s = Math.ceil(r / 1000), t = s > 59 ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : s; if ($('#seg').textContent != t) { $('#seg').textContent = t; $('.marco').classList.toggle('prisa', s <= 10 && V0.dura > 12000); if (casa && s <= 5 && s > 0 && V0.dura > 12000) SON.fx('tic'); } $('#reloj i').style.transform = `scaleX(${Math.min(1, r / V0.dura)})`; }
