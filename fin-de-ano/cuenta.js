@@ -33,15 +33,16 @@ if(Q.has('falta'))setTimeout(()=>{sim=performance.now()+Q.get('falta')*1000},0);
 /* ---------- sonido ---------- */
 const trae=async(u,como)=>{for(let i=0;;i++)try{const r=await fetch(u);if(!r.ok)throw r.status;return await r[como]()}catch(e){if(i>6)throw e;await new Promise(s=>setTimeout(s,800*2**i))}};
 // la pieza va en partes de 60 s que se decodifican poco antes de sonar, para no llenar la memoria de la tele
-const vid=$('show');let VB=null,VM=null,ny=false;
+const vid=$('show');let VB=null,VM=null,VE=null,ny=false;
 const N2=n=>String(n).padStart(2,'0'),PARTES=Array.from({length:SHOW.n},(_,i)=>i),crudo={};
-const blobs={};let guardados=0,listas=0;const TOTAL=SHOW.n+4;
+const blobs={};let guardados=0,listas=0;const TOTAL=SHOW.n+5;
 const cuentaG=()=>{guardados++;pintaEstado()};
 // primero el tramo de la medianoche, luego lo demás
 (async()=>{for(const i of [2,3,1,0,...PARTES.slice(4)])try{crudo[i]=await trae(`audio/show${N2(i)}.mp3`,'arrayBuffer');listas++;cuentaG()}catch{}
  for(const n of ['fiesta1','fiesta2'])try{blobs[n]=URL.createObjectURL(await trae(`audio/${n}.mp3`,'blob'));cuentaG()}catch{}
  try{const b=await trae('show.mp4','blob');VB=URL.createObjectURL(b);cuentaG()}catch{}
- try{VM=URL.createObjectURL(await trae('mundo.mp4','blob'));cuentaG()}catch{}})();
+ try{VM=URL.createObjectURL(await trae('mundo.mp4','blob'));cuentaG()}catch{}
+ try{VE=URL.createObjectURL(await trae('espera.mp4','blob'));cuentaG()}catch{}})();
 const url=n=>blobs[n]||`audio/${n}.mp3`;
 let c=null,base=null,gen=0,gM,gE,eE,pista=0,errA='';const vivos={};
 const suena=()=>c?.state==='running';
@@ -61,16 +62,16 @@ let quiereE=null;
 function espera(si,s){if(quiereE===si)return;quiereE=si;if(si)eE.play().catch(()=>{});sube(gE,si?.62:0,s);if(!si)setTimeout(()=>{if(quiereE===false)eE.pause()},s*1000+100)}
 // el video es mudo y sigue al reloj: si se adelanta o atrasa, cambia apenas de velocidad
 let vSalto=0,vSrc='';
-vid.onerror=()=>{if(vSrc)setTimeout(()=>{if(vSrc===VB)VB=null;if(vSrc===VM)VM=null;vSrc=''},1500)};
+vid.onerror=()=>{if(vSrc)setTimeout(()=>{if(vSrc===VB)VB=null;if(vSrc===VM)VM=null;if(vSrc===VE)VE=null;vSrc=''},1500)};
 function pone(src,l){if(src===vSrc)return;vSrc=src;vid.loop=l;vid.playbackRate=1;vid.src=src;vid.load()}
-let esMundo=false;
-function video(t){const p=t+60,dentro=!ny&&p>-3&&p<117;
- // después de la celebración: vuelta al mundo sin fin
- if(t>REF+4.8){document.body.classList.remove('sinvideo');
-  if(!esMundo){esMundo=true;pone(VM||'mundo.mp4',true)}else if(!vSrc)pone(VM||'mundo.mp4',true);
+let clip='';
+function video(t){const p=t+60,dentro=!ny&&p>-3&&p<117,q=t<-66?'espera':t>REF+4.8?'mundo':'show';
+ if(q!==clip){clip=q;vid.pause();vid.classList.remove('ver');vSrc='';vid.removeAttribute('src');vid.load()}
+ // en la espera y después de la celebración el video da vueltas sin fin
+ if(q!=='show'){document.body.classList.remove('sinvideo');
+  if(!vSrc)pone(q==='mundo'?VM||'mundo.mp4':VE||'espera.mp4',true);
   if(ny){if(!vid.paused)vid.pause()}else if(vid.paused)vid.play().catch(()=>{});
-  return void vid.classList.toggle('ver',!ny&&vid.readyState>=2)}
- if(esMundo){esMundo=false;vid.pause();vid.classList.remove('ver');vSrc='';vid.removeAttribute('src');vid.load()}
+  return void vid.classList.toggle('ver',!ny&&vid.readyState>=2&&(q==='mundo'||t<-68.5))}
  const src=VB||(p>-30&&p<117?'show.mp4':'');
  if(src&&src!==vSrc&&(!vSrc||p<-3||p>117))pone(src,false);
  if(!dentro){if(!vid.paused)vid.pause();vid.classList.remove('ver');return}
@@ -98,7 +99,7 @@ function audio(t){if(!suena())return;
 
 /* ---------- textos ---------- */
 const MES='enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' '),dos=n=>String(n).padStart(2,'0'),pon=(i,v)=>{const e=$(i);if(e.textContent!==String(v))e.textContent=v};
-let fase='',numero=null,modo='',vista='',segA=null;
+let segT=null,fase='',numero=null,modo='',vista='',segA=null;
 function cuadro(ms){requestAnimationFrame(cuadro);
  if(sim===null||falta()>INI-20&&falta()<FIN)meta0=objetivo();
  // si se acerca la medianoche de verdad, el ensayo termina solo
@@ -108,7 +109,7 @@ function cuadro(ms){requestAnimationFrame(cuadro);
  if(F!==fase){fase=F;document.body.dataset.fase=F;numero=null;modo='';pon('anio',anio);if(F!=='espera')panel(ny||!suena()&&t<FIN);pintaEstado();if(F==='refl'&&!ny)$('bmodo').focus()}
  const l=new Date(ahora()+ZONAS[zona][0]*36e5),seg=Math.floor(ahora()/1000);
  if(seg!==segA){segA=seg;const h=l.getUTCHours();pon('local',`${ZONAS[zona][1]}, ${h%12||12}:${dos(l.getUTCMinutes())}:${dos(l.getUTCSeconds())} ${h<12?'a.m.':'p.m.'}`);pon('fecha',`${l.getUTCDate()} de ${MES[l.getUTCMonth()]} de ${l.getUTCFullYear()}`)}
- if(t<0){const r=Math.ceil(-t),d=r/86400|0;$('gd').hidden=!d;$('reloj').classList.toggle('dias',d>0);pon('d',d);pon('ld',d==1?'día':'días');pon('h',dos((r/3600|0)%24));pon('m',dos((r/60|0)%60));pon('s',dos(r%60));
+ if(t<0){const r=Math.ceil(-t),d=r/86400|0;$('gd').hidden=!d;$('reloj').classList.toggle('dias',d>0);pon('d',d);pon('ld',d==1?'día':'días');pon('h',dos((r/3600|0)%24));pon('m',dos((r/60|0)%60));pon('s',dos(r%60));if(r!==segT){segT=r;const e=$('s');e.classList.remove('tic');void e.offsetWidth;e.classList.add('tic')}
   if(F==='diez'){if(r!==numero){numero=r;pon('num',r);const n=$('num');n.classList.remove('t');void n.offsetWidth;n.classList.add('t')}}}
  else{pon('h','00');pon('m','00');pon('s','00')}
  const v=F!=='refl'?'':modo||(t<FRASE?'frase':'mundo');if(v!==vista){vista=v;document.body.dataset.ver=v;pintaEstado()}
