@@ -107,3 +107,13 @@ html:has(.tele){font-size:clamp(13px,2.75vh,44px)}
 @media(max-height:520px) and (orientation:landscape){.mando #tope .suave{margin-left:auto}}
 /* versión abierta: el código para entrar manda en la tele */
 .tele .conqr .cuento,.tele .conqr>p,.tele .conqr .dib{display:none!important}.tele .conqr .entrar{grid-template-columns:minmax(0,1fr) auto;align-items:center}.tele .conqr .segno{width:42vh;height:42vh}.tele .conqr .entrar p{font-size:1.45rem}.tele .conqr .cod{font-size:2.6rem}
+/* ---------- pulido: pausa para pensar, cerillo, lupa empañada, luz ---------- */
+.freno{background:var(--abrigo);color:#fff;font-weight:900;border-radius:.9rem;padding:.7rem 1.1rem;font-size:1.1rem;text-align:center}.freno b{display:inline-block;min-width:1.6rem;font:1.5rem var(--t);color:#ffd05c}
+.quieto{display:contents}.quieto>*{opacity:.5;pointer-events:none}.quieto>.foro,.quieto>.velas{opacity:1}
+.tele .freno{font-size:1.5rem}.tele .freno b{font-size:2.1rem}
+.cerillo{display:flex;gap:.45rem;justify-content:center}.cerillo i{width:.7rem;height:2.4rem;border-radius:.35rem;background:linear-gradient(#d2491c 0 26%,#e8cf9c 26%);box-shadow:0 2px 0 #0003;transition:.25s}.cerillo i.ya{background:linear-gradient(#2a1a22 0 26%,#8a7a66 26%);transform:translateY(.35rem) rotate(8deg);opacity:.55}
+.lienzo{transition:filter .4s}.lienzo.empanada{filter:blur(5px) brightness(1.15) saturate(.6);pointer-events:none}
+.haz{stroke-dasharray:1;animation:haz .55s ease-out}@keyframes haz{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.p-reflector .grande{margin-top:.2rem}
+.hallazgo{animation:llega .3s cubic-bezier(.2,.9,.3,1.2)}
+@media(prefers-reduced-motion:reduce){.haz,.hallazgo{animation:none}}

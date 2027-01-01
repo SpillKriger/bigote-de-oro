@@ -142,11 +142,11 @@ const PISTAS={
 caja:['Empiecen por el 1.º: par, menor que 5, y sin 0 ni 2. Solo queda uno.','El 4.º se lee de cabeza: puede ser 6 u 8. Pero el 2.º es tres más y no pasa de 9.','La combinación es 4, 9, 1, 6, 3.'],
 lista:['Fíjense en el color del fondo: cada persona tiene el suyo.','Arriba van los fondos turquesa, amarillo y verde. Abajo: morado, naranja y rosa.','Armen primero las esquinas. Toquen una pieza y luego el lugar al que va.'],
 mesa:['La silla 1 olía a experimento. Con eso ya tienen al primero, y también a su vecina.','Quien está frente a la silla 2 es el Chef. A sus lados van Doña Cleta y Zafira.','Sillas 1, 2 y 3: Profesor, Lady Pompilia, Coronel. Sillas 4, 5 y 6: Doña Cleta, Chef, Zafira.'],
-velas:['Cada vela cambia también a sus vecinas de arriba, abajo y los lados. Tocar dos veces la misma no hace nada.','El orden no importa. Lo que importa es cuáles tocan.','@velas'],
+velas:['Cada vela cambia también a sus vecinas de arriba, abajo y los lados. Tocar dos veces la misma no hace nada.','El orden no importa. Lo que importa es cuáles tocan: bastan cuatro.','@velas'],
 testigo:['Vayan de dato en dato: cada uno descarta a alguien.','Busquen boina, lentes y bufanda verde.','Es de pelo rojo, boina, lentes, bufanda verde, gato y pecas. @testigo'],
 carritos:['La que quiere salir es la carreta dorada, por la derecha. Muevan primero lo que tiene enfrente.','Los que estorban necesitan espacio: para subir uno, hay que correr los de la fila de arriba.','@carritos'],
 melodia:['Empieza en la 3 y se repite. De ahí sube de una en una.','Los tres primeros son 3, 3, 4. Si la tararean, seguro la conocen.','Toquen 3, 3, 4, 5, 5, 4, 3, 2. Es el “Himno a la alegría”.'],
-reflector:['Sigan la luz desde el foco. Cada espejo que toquen cambia el rumbo.','La luz tiene que pasar por las tres máscaras antes de llegar a la bóveda.','@reflector'],
+reflector:['Sigan la luz con el dedo desde el foco: en cada espejo dobla. Cada espejo que toquen cambia el rumbo.','La luz tiene que pasar por las tres máscaras antes de llegar a la bóveda.','@reflector'],
 coartadas:['Las medallas son del Coronel. Lo de la sal, del Chef.','Doña Cleta no ronca, no corre y no se sube al montaplatos. ¿Dónde pudo estar?','Bañera: Coronel. Montaplatos: Zafira. Biblioteca: Profesor. Balcón: Chef. Pavorreal: Lady Pompilia. Cucharas: Doña Cleta.'],
 acusado:['Abrigo de cuadros, cera para bigotes, un bigote café olvidado con las letras C. S.…','No es ninguno de los seis. ¿Quién más ha estado en todos los niveles?','Toquen al inspector Casimiro Sospecho.'],
 objecion:['Toquen el botón todos a la vez.','Mientras más manos, más rápido.','No hay truco: ¡sigan tocando!']};

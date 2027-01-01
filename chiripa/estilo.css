@@ -139,3 +139,8 @@ body:not(.tele) #aviso{top:auto;bottom:calc(5.6rem + env(safe-area-inset-bottom,
 .hojita .cosita{color:var(--tinta)}
 .cuartos{overflow:visible;min-height:2.6rem}@media(min-width:761px) and (orientation:landscape){.cuartos{flex-wrap:wrap}.cuartos button{flex:1 0 30%}}
 #lado>*{min-height:min-content}
+
+/* ---------- pulido ---------- */
+.tele #aviso{top:auto;bottom:1rem;font-size:1.25rem;transform:translate(-50%,300%)}.tele #aviso.on{transform:translate(-50%,0)}
+.hallazgo,.premio .hoja{animation:llega .3s cubic-bezier(.2,.9,.3,1.2)}
+@media(prefers-reduced-motion:reduce){.hallazgo,.premio .hoja{animation:none}}

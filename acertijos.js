@@ -9,8 +9,8 @@ const igual=(a,b)=>a.every((x,i)=>x===b[i]);
 function acomoda(sol,burla){return{
  ini:()=>({s:Array(6).fill(-1),k:-1}),
  act:{toma(e,k){e.k=e.k==k?-1:k},pone(e,i){if(e.k<0){if(e.s[i]<0)return'no';e.k=e.s[i];e.s[i]=-1;return}const a=e.s.indexOf(e.k);const q=e.s[i];if(a>=0)e.s[a]=q;e.s[i]=e.k;e.k=-1},
-  va(e){if(e.s.some(x=>x<0))return'no';if(igual(e.s,sol))return'ok';e.bien=e.s.filter((x,i)=>x==sol[i]).length;return'mal'}},
- burla:e=>e.bien?`${e.bien==1?'Hay 1 en su lugar':`Hay ${e.bien} en su lugar`}. ${burla}`:`Nadie está en su lugar. ${burla}`}}
+  va(e){if(e.s.some(x=>x<0))return'no';return igual(e.s,sol)?'ok':'mal'}},
+ burla:'Algo no cuadra. '+burla}}
 const gente=e=>`<div class="gente">${GENTE.map((g,k)=>B(`${cara(k)}<span>${g[1]}</span>`,'toma',k,(e.k==k?'on ':'')+(e.s.includes(k)?'ya':''))).join('')}</div>`;
 const hueco=(e,i,t)=>B(e.s[i]<0?`<i class="vacio">?</i><span>${t}</span>`:`${cara(e.s[i])}<span>${GENTE[e.s[i]][1]}</span><small>${t}</small>`,'pone',i,'lugar '+(e.s[i]<0?'':'lleno'));
 const revisar=e=>B('Revisar','va','','grande',e.s.some(x=>x<0)?'disabled':'');
@@ -49,6 +49,7 @@ const tocada=(p,m)=>p.some(x=>x[0]==m[0]&&x[1]==m[1]);
 const VEC=i=>[i,...(i>2?[i-3]:[]),...(i<6?[i+3]:[]),...(i%3?[i-1]:[]),...(i%3<2?[i+1]:[])];
 const sopla=(v,i)=>v.map((x,j)=>VEC(i).includes(j)?1-x:x);
 const faltanV=v=>{for(let m=0;m<512;m++){let w=v;for(let i=0;i<9;i++)if(m>>i&1)w=sopla(w,i);if(w.every(x=>x))return[...Array(9).keys()].filter(i=>m>>i&1)}return[]};
+const TOQUES=5,VELAS0=()=>[0,2,4,7].reduce(sopla,Array(9).fill(1));
 const vela=(on,n)=>svg(60,110,`${on?'<circle cx="30" cy="28" r="27" fill="#ffd23f55"/><path d="M30 6Q46 26 30 40 14 26 30 6Z" fill="#ffb52e"/><path d="M30 18Q38 28 30 37 22 28 30 18Z" fill="#fff6c9"/>':'<path d="M30 34Q36 24 30 18T32 4" stroke="#9aa5ab" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>'}<path d="M30 46V36" stroke="#3a2418" stroke-width="3"/><rect x="18" y="45" width="24" height="46" rx="4" fill="${on?'#fff4dc':'#cfc3a8'}"/><path d="M8 90H52L46 104H14Z" fill="#c98f1b"/>${n?`<text x="30" y="76" text-anchor="middle" font-size="22" font-weight="900" fill="#7a2a6b">${n}</text>`:''}`);
 
 const campana=()=>svg(100,120,`<path d="M42 2H58V18H42Z" fill="#6b3d12"/><path d="M50 14C24 14 26 50 20 72L8 92H92L80 72C74 50 76 14 50 14Z" fill="#c98f1b"/><path d="M50 14C34 16 36 52 30 74L22 92H8L20 72C26 50 24 14 50 14Z" fill="#f7d47c"/><rect x="4" y="88" width="92" height="12" rx="6" fill="#8a570a"/><circle cx="50" cy="108" r="10" fill="#5a3606"/>`);
@@ -64,9 +65,9 @@ lista:{t:'La lista rota',ini:()=>({p:PIEZAS.slice(),k:-1}),
 mesa:{t:'¿Quién se sentó dónde?',...acomoda(SILLAS,'Vuelvan a leer la pizarra.'),
  ver:e=>`<p>Toquen a una persona y luego su silla.</p>${gente(e)}<div class="mesa"><b>Lado de las ventanas</b><div>${veces(3,i=>hueco(e,i,'Silla '+(i+1)))}</div><i class="mantel"></i><div>${veces(3,i=>hueco(e,i+3,'Silla '+(i+4)))}</div><b>Lado del pasillo</b></div>${revisar(e)}`,
  fin:'¡Todos en su lugar! Pero la luz es malísima. Prendan el candelabro.'},
-velas:{t:'El candelabro',ini:()=>({v:[0,2,4,7].reduce(sopla,Array(9).fill(1))}),
- ver:(e,c)=>{const f=c.pis>2?faltanV(e.v):[];return `<p>Prendan las nueve velas. Cada una prende o apaga también a sus vecinas.</p><div class="velas">${e.v.map((x,i)=>B(vela(x,f.includes(i)?'!':''),'t',i,x?'on':'',`aria-label="Vela ${i+1} ${x?'prendida':'apagada'}"`)).join('')}</div>`},
- act:{t(e,i){e.v=sopla(e.v,i);if(e.v.every(x=>x))return'ok'}}},
+velas:{t:'El candelabro',ini:()=>({v:VELAS0(),n:0}),
+ ver:(e,c)=>{const f=c.pis>2?faltanV(e.v):[];return `<p>Prendan las nueve velas. Cada una prende o apaga también a sus vecinas. El cerillo alcanza para <b>${TOQUES} toques</b>: piensen cuáles antes de tocar.</p><div class="cerillo" aria-label="Toques que quedan: ${TOQUES-(e.n||0)}">${veces(TOQUES,i=>`<i class="${i<(e.n||0)?'ya':''}"></i>`)}</div><div class="velas">${e.v.map((x,i)=>B(vela(x,f.includes(i)?'!':''),'t',i,x?'on':'',`aria-label="Vela ${i+1} ${x?'prendida':'apagada'}"`)).join('')}</div>`},
+ act:{t(e,i){e.v=sopla(e.v,i);e.n=(e.n||0)+1;if(e.v.every(x=>x))return'ok';if(e.n>=TOQUES){e.v=VELAS0();e.n=0;return'mal'}}},burla:'Se acabó el cerillo. Las velas quedaron como al principio.'},
 testigo:{t:'¿Quién es el testigo?',ini:()=>({x:[]}),
  ver:e=>{const q=24-e.x.length;return `<p>Toquen a quien <b>no</b> sea el testigo para descartarlo. ${q==1?'¡Solo queda una persona!':`Quedan ${q}.`}</p><div class="caras">${CARAS.map((c,i)=>B(`${rostro(c,i)}<span>${NOMBRES[i]}</span>`,'t',i,e.x.includes(i)?'fuera':'')).join('')}</div>${B('¡Ese es el testigo!','va','','grande',q==1?'':'disabled')}`},
  act:{t(e,i){const k=e.x.indexOf(i);if(k>=0)e.x.splice(k,1);else{if(e.x.length>22)return'no';e.x.push(i)}},va(e){if(e.x.length<23)return'no';if(!e.x.includes(TESTIGO))return'ok';e.x=[];return'mal'}},
@@ -77,12 +78,12 @@ carritos:{t:'¡Paso, por favor!',ini:()=>({p:CARROS.map(c=>c[3])}),
 melodia:{t:'La melodía de las campanas',ini:()=>({s:[]}),
  ver:(e,c)=>`<p>Toquen las ocho campanadas en orden.</p><div class="notas">${veces(8,i=>`<i class="${i<e.s.length?'on':''}">${e.s[i]==null?'':e.s[i]+1}</i>`)}</div><div class="bronces">${veces(5,i=>B(`${campana()}<b>${i+1}</b>`,'toca',i,'',`style="--t:${1-i*.1}" aria-label="Campana ${i+1}"`))}</div><p class="chico">La 1 es la más grande y grave. La 5, la más chica y aguda.</p>${e.s.length?B('Empezar de nuevo','limpia','','suave'):''}`,
  act:{toca(e,i){e.s.push(i);if(e.s.length<8)return;if(igual(e.s,HIMNO))return'ok';e.s=[];return'mal'},limpia(e){e.s=[]}},burla:'La bóveda se tapó los oídos. Otra vez.',fin:'¡Himno a la alegría! La bóveda despertó, pero solo abre con luz.'},
-reflector:{t:'Luz, luz, más luz',ini:()=>({g:LUZ0.slice()}),
- ver:(e,c)=>{const R=rayo(e.g),xy=([r,k])=>`${k*100+50} ${r*100+50}`;return `<p>Toquen los espejos. La luz debe pasar por las tres máscaras y entrar a la bóveda.</p><div class="foro">${svg(760,500,`<g transform="translate(80 0)">${veces(30,i=>`<rect x="${i%6*100+3}" y="${(i/6|0)*100+3}" width="94" height="94" rx="12" fill="#ffffff10"/>`)}<path d="M-60 450L${R.p.map(xy).join('L')}L${R.c*100+50} ${R.r*100+50}" fill="none" stroke="#ffd23f55" stroke-width="26" stroke-linejoin="round"/><path d="M-60 450L${R.p.map(xy).join('L')}L${R.c*100+50} ${R.r*100+50}" fill="none" stroke="#fff3b8" stroke-width="8" stroke-linejoin="round"/>
+reflector:{t:'Luz, luz, más luz',ini:()=>({g:LUZ0.slice(),on:0}),
+ ver:(e,c)=>{const Q=rayo(e.g),R=e.on?Q:{p:[],r:4,c:0},xy=([r,k])=>`${k*100+50} ${r*100+50}`;return `<p>El reflector está apagado. Acomoden los espejos <b>a oscuras</b>, imaginando por dónde rebotará la luz, y luego préndanlo. La luz debe pasar por las tres máscaras y entrar a la bóveda.</p><div class="foro">${svg(760,500,`<g transform="translate(80 0)">${veces(30,i=>`<rect x="${i%6*100+3}" y="${(i/6|0)*100+3}" width="94" height="94" rx="12" fill="#ffffff10"/>`)}${e.on?`<path d="M-60 450L${R.p.map(xy).join('L')}L${R.c*100+50} ${R.r*100+50}" fill="none" stroke="#ffd23f55" stroke-width="26" stroke-linejoin="round"/><path class="haz" pathLength="1" d="M-60 450L${R.p.map(xy).join('L')}L${R.c*100+50} ${R.r*100+50}" fill="none" stroke="#fff3b8" stroke-width="8" stroke-linejoin="round"/>`:''}
 <path d="M-78 420H-40L-20 405V495L-40 480H-78Z" fill="#c98f1b"/><rect x="606" y="8" width="70" height="84" rx="10" fill="#8f99a3"/><circle cx="641" cy="50" r="24" fill="${R.sale?'#ffd23f':'#4a525b'}" stroke="#2a2f35" stroke-width="6"/>
 ${MASCARAS.map(m=>{const y=tocada(R.p,m);return `<g transform="translate(${m[1]*100+50} ${m[0]*100+50})"><path d="M-30-30Q0-40 30-30V2Q28 34 0 38-28 34-30 2Z" fill="${y?'#ffd23f':'#e9e0cc'}" stroke="#3b1430" stroke-width="5"/><path d="M-18-10H-6M6-10H18" stroke="#3b1430" stroke-width="6" stroke-linecap="round"/><path d="M-14 ${y?8:20}Q0 ${y?28:4} 14 ${y?8:20}" stroke="#3b1430" stroke-width="5" fill="none" stroke-linecap="round"/></g>`}).join('')}
-${ESPEJOS.map((m,i)=>`<g transform="translate(${m[1]*100+50} ${m[0]*100+50}) rotate(${e.g[i]?45:-45})">${c.pis>2&&e.g[i]!=LUZOK[i]?'<circle r="48" fill="none" stroke="#ff7a4d" stroke-width="7"/>':''}<rect x="-46" y="-9" width="92" height="18" rx="8" fill="#6fd3e6" stroke="#fff" stroke-width="4"/></g>`).join('')}</g>`)}${ESPEJOS.map((m,i)=>B('','t',i,'',`aria-label="Espejo ${i+1}" style="left:${(m[1]*100+80)/7.6}%;top:${m[0]*20}%"`)).join('')}</div>`},
- act:{t(e,i){e.g[i]=1-e.g[i];const R=rayo(e.g);if(R.sale&&MASCARAS.every(m=>tocada(R.p,m)))return'ok'}}},
+${ESPEJOS.map((m,i)=>`<g transform="translate(${m[1]*100+50} ${m[0]*100+50}) rotate(${e.g[i]?45:-45})">${c.pis>2&&e.g[i]!=LUZOK[i]?'<circle r="48" fill="none" stroke="#ff7a4d" stroke-width="7"/>':''}<rect x="-46" y="-9" width="92" height="18" rx="8" fill="#6fd3e6" stroke="#fff" stroke-width="4"/></g>`).join('')}</g>`)}${ESPEJOS.map((m,i)=>B('','t',i,'',`aria-label="Espejo ${i+1}" style="left:${(m[1]*100+80)/7.6}%;top:${m[0]*20}%"`)).join('')}</div>${B(e.on?'Probar otra vez':'Prender el reflector','va','','grande')}`},
+ act:{t(e,i){e.g[i]=1-e.g[i];e.on=0},va(e){e.on=1;const R=rayo(e.g);return R.sale&&MASCARAS.every(m=>tocada(R.p,m))?'ok':'mal'}},burla:'La luz se fue por otro lado. Miren por dónde pasó y muevan los espejos.'},
 coartadas:{t:'¿Dónde estaba cada quien?',...acomoda(COARTADA,'Revisen la pizarra otra vez.'),
  ver:e=>`<p>El robo fue a las 10. Toquen a cada sospechoso y luego el lugar donde estaba.</p>${gente(e)}<div class="coartadas">${LUGARES.map((l,i)=>hueco(e,i,l)).join('')}</div>${revisar(e)}`,
  fin:'¡Todas las coartadas son ciertas! Los seis son inocentes. Los SEIS.'},
